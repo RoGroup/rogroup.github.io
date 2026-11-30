@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#172838">
+<title>ODM Explorer | Manchester Victoria Rail Staff Hub</title>
+<style>
+:root{--bg:#101b27;--panel:#172a3b;--panel2:#1b3144;--line:#31495d;--text:#edf4fa;--muted:#9eb1c2;--blue:#4f8fe8;--cyan:#61c8d7;--gold:#f4c65d;--green:#70d6a1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{padding:26px clamp(18px,4vw,50px);background:#172838;border-bottom:3px solid #477fc8;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(24px,4vw,36px);letter-spacing:-.5px}header p{margin:5px 0 0;color:var(--muted)}.tag{font-size:12px;font-weight:800;letter-spacing:1px;color:#bcd6f2;border:1px solid #416181;border-radius:99px;padding:7px 12px}
+main{max-width:1500px;margin:auto;padding:24px clamp(16px,3vw,40px) 60px}.load{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}.load input{color:var(--text);max-width:100%}.load button,.btn{background:#2d5e99;border:1px solid #5388c3;color:white;border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer}.load button:disabled{opacity:.45;cursor:default}.status{color:var(--muted);flex:1;min-width:220px}.progress{height:6px;background:#253a4d;border-radius:20px;overflow:hidden;margin-top:12px;display:none}.progress>div{height:100%;width:0;background:var(--cyan);transition:width .15s}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:12px;margin:18px 0}.metric,.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px}.metric{padding:16px}.metric label{display:block;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.7px}.metric strong{display:block;font-size:clamp(20px,2.7vw,29px);margin-top:5px;letter-spacing:-.4px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.panel{padding:18px;min-width:0}.panel h2{font-size:18px;margin:0 0 4px}.sub{color:var(--muted);font-size:13px;margin:0 0 15px}.explorer{grid-column:1/-1}.controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-bottom:16px}.control{display:flex;flex-direction:column;gap:5px}.control label{font-size:12px;color:var(--muted)}select,input[type=text]{background:#0f1e2b;border:1px solid #41596d;color:var(--text);border-radius:8px;padding:10px;min-width:220px}select{max-width:100%}.smallselect{min-width:150px}
+.chart{display:flex;flex-direction:column;gap:9px}.barrow{display:grid;grid-template-columns:minmax(110px,1.2fr) minmax(60px,2fr) minmax(75px,.6fr);gap:9px;align-items:center}.barlabel{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#dce8f2}.bartrack{height:13px;background:#24394c;border-radius:4px;overflow:hidden}.bar{height:100%;background:linear-gradient(90deg,#477fc8,#61c8d7);border-radius:4px;min-width:2px}.barvalue{text-align:right;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:600;padding:9px 7px;border-bottom:1px solid var(--line)}td{padding:9px 7px;border-bottom:1px solid #263d50}td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.route{cursor:pointer}.route:hover{background:#20384d}.code{color:#83b9f4;font-weight:700}.pill{display:inline-block;background:#20384c;color:#a9c9e8;border-radius:20px;padding:3px 7px;font-size:11px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.scroll{max-height:430px;overflow:auto}.empty{color:var(--muted);padding:25px 5px;text-align:center}.note{color:var(--muted);font-size:12px;margin-top:14px}.hidden{display:none!important}.status.error{color:#ff939b}.loading{opacity:.55;pointer-events:none}
+@media(max-width:850px){.grid{grid-template-columns:1fr}.explorer{grid-column:auto}.metrics{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}}
+@media(max-width:540px){.metrics{gap:8px}.metric{padding:12px}.barrow{grid-template-columns:minmax(95px,1fr) 1.2fr 65px}.load{padding:15px}select,input[type=text]{min-width:0;width:100%}.control{flex:1;min-width:140px}}
+</style>
+</head>
+<body>
+<header><div><h1>ODM Explorer</h1><p>Rail demand matrix · Origin–Destination journeys · 2025/26</p></div><span class="tag">DATA VISUALISATION</span></header>
+<main>
+<section class="load" id="loadbox"><div><strong>Load the ODM dataset</strong><div class="sub" style="margin:4px 0 0">CSV is processed locally in your browser. Nothing is uploaded.</div></div><input id="file" type="file" accept=".csv,text/csv"><button id="loadbtn" disabled>Analyse data</button><div class="status" id="status">Choose the supplied ODM CSV to get started.</div><div class="progress" id="progress"><div id="progressbar"></div></div></section>
+<section class="metrics hidden" id="metrics"><div class="metric"><label>Total journeys in matrix</label><strong id="total">—</strong></div><div class="metric"><label>Stations represented</label><strong id="stations">—</strong></div><div class="metric"><label>OD pairs</label><strong id="pairs">—</strong></div><div class="metric"><label>Largest origin</label><strong id="largest">—</strong></div></section>
+<div class="grid hidden" id="dash">
+<section class="panel explorer"><h2>Station explorer</h2><p class="sub">Select a station and explore its strongest flows in either direction.</p>
+<div class="controls"><div class="control" style="flex:2"><label for="station">Station</label><input type="text" id="station" list="stationlist" placeholder="Search station name or code…"><datalist id="stationlist"></datalist></div><div class="control"><label for="direction">Flow direction</label><select id="direction" class="smallselect"><option value="out">Origin → destinations</option><option value="in">Origins → destination</option></select></div><div class="control"><label for="routefilter">Filter results</label><input type="text" id="routefilter" placeholder="Station or region…"></div></div>
+<div class="two"><div><h3 id="stationtitle" style="margin:0 0 5px;font-size:16px">—</h3><div class="sub" id="stationmeta"></div><div class="chart" id="stationchart"></div></div><div><div class="scroll"><table><thead><tr><th>Station</th><th>Region</th><th style="text-align:right">Journeys</th></tr></thead><tbody id="stationtable"></tbody></table></div></div></div>
+<div class="note">Bars show the 20 largest station flows. Tap a station in the table to open it in the explorer.</div>
+</section>
+<section class="panel"><h2>Largest OD pairs</h2><p class="sub">Highest journey volumes between two stations (directional).</p><div class="chart" id="topchart"></div><div class="scroll" style="margin-top:12px"><table><thead><tr><th>Origin → Destination</th><th style="text-align:right">Journeys</th></tr></thead><tbody id="toptable"></tbody></table></div></section>
+<section class="panel"><h2>Origins by region</h2><p class="sub">Total journeys originating in each region.</p><div class="chart" id="regionchart"></div></section>
+<section class="panel"><h2>Region-to-region flows</h2><p class="sub">Journeys aggregated by origin and destination region.</p><div class="scroll"><table><thead><tr><th>Origin region</th><th>Destination region</th><th style="text-align:right">Journeys</th></tr></thead><tbody id="regiontable"></tbody></table></div></section>
+</div>
+<p class="note">Source columns are retained as supplied: financial year, station identifiers/names, regions/local authorities, station groups and journey counts. The dataset is directional: A → B and B → A are separate OD records.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id),fmt=n=>Number(n||0).toLocaleString('en-GB'),regions=['London','South East','South West','East of England','East Midlands','West Midlands','North West','Yorkshire and The Humber','North East','Wales','Scotland','Other'];
+let stations=[],byCode=new Map(),outbound=[],inbound=[],oIds=[],dIds=[],counts=[],totalsOut=[],totalsIn=[],regionTotals=new Map(),regionFlows=new Map(),totalJourneys=0,loaded=false,selected=-1,topPairs=[];
+function getStation(code,name,region,la,nlc){let i=byCode.get(code);if(i!==undefined)return i;i=stations.length;byCode.set(code,i);stations.push({code,name,region,la,nlc});outbound.push([]);inbound.push([]);totalsOut.push(0);totalsIn.push(0);regionTotals.set(region,(regionTotals.get(region)||0));return i}
+function setStatus(s,err=false){$('status').textContent=s;$('status').classList.toggle('error',err)}
+function barChart(target,items,valueFn,labelFn,limit=20){const max=Math.max(1,...items.slice(0,limit).map(valueFn));$(target).innerHTML=items.slice(0,limit).map(x=>'<div class="barrow"><div class="barlabel" title="'+esc(labelFn(x))+'">'+esc(labelFn(x))+'</div><div class="bartrack"><div class="bar" style="width:'+Math.max(1,valueFn(x)/max*100)+'%"></div></div><div class="barvalue">'+fmt(valueFn(x))+'</div></div>').join('')||'<div class="empty">No matching data</div>'}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function stationName(i){return stations[i]?.name||stations[i]?.code||'Unknown'}
+function routeName(i){return stationName(i)+' ('+stations[i].code+')'}
+function drawStation(){if(selected<0)return;let mode=$('direction').value,filter=$('routefilter').value.trim().toLowerCase();let rows=(mode==='out'?outbound[selected]:inbound[selected]).filter(r=>!filter||(stations[r.station].name+' '+stations[r.station].code+' '+stations[r.station].region).toLowerCase().includes(filter)).sort((a,b)=>b.j-a.j).slice(0,100);let all=mode==='out'?totalsOut[selected]:totalsIn[selected];$('stationtitle').textContent=stationName(selected);$('stationmeta').textContent=stations[selected].code+' · '+stations[selected].region+' · '+fmt(all)+' journeys '+(mode==='out'?'originating':'terminating')+' here';
+barChart('stationchart',rows,r=>r.j,r=>stations[r.station].name+' · '+stations[r.station].code,20);
+$('stationtable').innerHTML=rows.slice(0,50).map(r=>'<tr class="route" data-station="'+r.station+'"><td>'+esc(stationName(r.station))+' <span class="code">'+esc(stations[r.station].code)+'</span></td><td>'+esc(stations[r.station].region)+'</td><td class="num">'+fmt(r.j)+'</td></tr>').join('')||'<tr><td colspan="3" class="empty">No matching data</td></tr>';
+$('stationtable').querySelectorAll('[data-station]').forEach(el=>el.addEventListener('click',()=>selectStation(+el.dataset.station)));
+}
+function selectStation(i){selected=i;$('station').value=stationName(i)+' ('+stations[i].code+')';$('routefilter').value='';drawStation()}
+function renderAll(){
+$('metrics').classList.remove('hidden');$('dash').classList.remove('hidden');
+$('total').textContent=fmt(totalJourneys);$('stations').textContent=fmt(stations.length);$('pairs').textContent=fmt(oIds.length);
+let biggest=stations.map((s,i)=>({i,j:totalsOut[i]})).sort((a,b)=>b.j-a.j)[0];$('largest').textContent=stationName(biggest.i);
+$('stationlist').innerHTML=stations.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>'<option value="'+esc(s.name)+' ('+s.code+')"></option>').join('');
+topPairs.sort((a,b)=>b.j-a.j);
+barChart('topchart',topPairs,r=>r.j, r=>stationName(r.o)+' → '+stationName(r.d),15);
+$('toptable').innerHTML=topPairs.slice(0,30).map(r=>'<tr><td>'+esc(stationName(r.o))+' <span class="code">'+esc(stations[r.o].code)+'</span> → '+esc(stationName(r.d))+' <span class="code">'+esc(stations[r.d].code)+'</span></td><td class="num">'+fmt(r.j)+'</td></tr>').join('');
+let regionsList=[...regionTotals.entries()].map(([region,j])=>({region,j})).sort((a,b)=>b.j-a.j);
+barChart('regionchart',regionsList,r=>r.j,r=>r.region,12);
+let flows=[...regionFlows.entries()].map(([key,j])=>{let [a,b]=key.split('|');return {a,b,j}}).sort((a,b)=>b.j-a.j);
+$('regiontable').innerHTML=flows.slice(0,60).map(r=>'<tr><td>'+esc(r.a)+'</td><td>'+esc(r.b)+'</td><td class="num">'+fmt(r.j)+'</td></tr>').join('');
+let busiest=biggest.i;selectStation(busiest);
+}
+function parseFile(file){
+if(!window.Papa){setStatus('CSV parser did not load. Check internet connection and retry.',true);return}
+loaded=false;stations=[];byCode=new Map();outbound=[];inbound=[];oIds=[];dIds=[];counts=[];totalsOut=[];totalsIn=[];regionTotals=new Map();regionFlows=new Map();totalJourneys=0;topPairs=[];$('dash').classList.add('hidden');$('metrics').classList.add('hidden');$('progress').style.display='block';$('progressbar').style.width='0%';$('loadbox').classList.add('loading');$('loadbtn').disabled=true;setStatus('Reading CSV…');
+const maxTop=30;
+Papa.parse(file,{header:true,worker:true,skipEmptyLines:true,chunkSize:1024*1024,chunk(results){
+for(const row of results.data){
+let n=Number(row.journeys);if(!Number.isFinite(n)||n<=0)continue;
+let o=getStation(row.origin_tlc,row.origin_station_name,row.origin_region,row.origin_la,row.origin_nlc),d=getStation(row.destination_tlc,row.destination_station_name,row.destination_region,row.destination_la,row.destination_nlc);
+oIds.push(o);dIds.push(d);counts.push(n);outbound[o].push({station:d,j:n});inbound[d].push({station:o,j:n});totalsOut[o]+=n;totalsIn[d]+=n;totalJourneys+=n;
+regionTotals.set(stations[o].region,(regionTotals.get(stations[o].region)||0)+n);
+let key=stations[o].region+'|'+stations[d].region;regionFlows.set(key,(regionFlows.get(key)||0)+n);
+if(topPairs.length<maxTop){topPairs.push({o,d,j:n});topPairs.sort((a,b)=>a.j-b.j)}else if(n>topPairs[0].j){topPairs[0]={o,d,j:n};topPairs.sort((a,b)=>a.j-b.j)}
+}
+let progress=results.meta?.cursor?Math.min(99,Math.round(results.meta.cursor/file.size*100)):0;$('progressbar').style.width=progress+'%';setStatus('Parsed '+fmt(oIds.length)+' OD records…');
+},complete(){loaded=true;$('progressbar').style.width='100%';$('loadbox').classList.remove('loading');$('loadbtn').disabled=false;renderAll();setStatus('Loaded '+fmt(oIds.length)+' OD records from '+file.name+' · '+fmt(totalJourneys)+' journeys. Data stays in this browser.');},error(err){$('loadbox').classList.remove('loading');$('loadbtn').disabled=false;setStatus('CSV error: '+err.message,true)}});
+}
+$('file').addEventListener('change',()=>{$('loadbtn').disabled=!$('file').files.length;setStatus($('file').files[0]?'Ready: '+$('file').files[0].name:'Choose a CSV file')});
+$('loadbtn').addEventListener('click',()=>{let f=$('file').files[0];if(f)parseFile(f)});
+$('station').addEventListener('change',()=>{let q=$('station').value.toLowerCase();let i=stations.findIndex(s=>(s.name+' ('+s.code+')').toLowerCase()===q||s.code.toLowerCase()===q||s.name.toLowerCase()===q);if(i>=0)selectStation(i);else setStatus('Station not found — choose a name from the suggestions.',true)});
+$('direction').addEventListener('change',drawStation);$('routefilter').addEventListener('input',drawStation);
+})();
+</script>
+</body></html>
