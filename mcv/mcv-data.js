@@ -229,6 +229,7 @@
       CHNL159: 'Chinley Signal Cy159',
       CRNFSTM: 'Carnforth Steamtown',
       NWTNHDD: 'Newton Heath TMD',
+      'AM&EE MANCHSTR N': 'Newton Heath TMD',
       ARDWTMD: 'Ardwick TMD',
       MNCRVRS: 'Manchester Victoria West Turnback'
     };
