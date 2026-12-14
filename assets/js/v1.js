@@ -6,27 +6,6 @@ let volume = localStorage.getItem('volume') || 0.1;
 
 $('.volume').val(volume);
 
-// Fresh player visualiser. This is a decorative spectrum until the stream
-// supports cross-origin Web Audio analysis.
-const visualiser = $('<div class="fresh-visualiser" aria-hidden="true"></div>');
-for (let i = 0; i < 84; i++) {
-  const duration = (0.58 + ((i * 17) % 11) * 0.075).toFixed(2);
-  const delay = (-((i * 13) % 19) * 0.095).toFixed(2);
-  const edgeLift = Math.abs(i - 41.5) / 41.5;
-  const peak = (0.18 + edgeLift * 0.72 + ((i * 7) % 6) * 0.025).toFixed(2);
-  visualiser.append($('<span class="fresh-visualiser-bar"></span>').css({
-    '--bar-duration': duration + 's',
-    '--bar-delay': delay + 's',
-    '--bar-peak': peak
-  }));
-}
-$('.header').append(visualiser);
-
-const setVisualiserPlaying = (active) => {
-  visualiser.toggleClass('is-playing', active);
-};
-
-
 $('.play-button').on('click', (e) => {
   e.preventDefault();
 
@@ -35,21 +14,17 @@ $('.play-button').on('click', (e) => {
     audio = new Audio(`https://live.upbeat.pw?cacheBuster=${Math.ceil(Math.random() * 40000)}`);
     audio.volume = volume;
     playing = true;
-    setVisualiserPlaying(true);
     audio.play().catch(() => {
       playing = false;
-      setVisualiserPlaying(false);
       $('.play-button i').addClass('fa-play').removeClass('fa-pause');
       audio = null;
     });
     audio.addEventListener('error', () => {
       playing = false;
-      setVisualiserPlaying(false);
       $('.play-button i').addClass('fa-play').removeClass('fa-pause');
     });
   } else {
     playing = false;
-    setVisualiserPlaying(false);
     $('.play-button i').addClass('fa-play').removeClass('fa-pause');
     audio.pause();
     audio.src = "";
