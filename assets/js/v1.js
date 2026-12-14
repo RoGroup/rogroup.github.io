@@ -9,10 +9,11 @@ $('.volume').val(volume);
 // Fresh player visualiser. This is a decorative spectrum until the stream
 // supports cross-origin Web Audio analysis.
 const visualiser = $('<div class="fresh-visualiser" aria-hidden="true"></div>');
-for (let i = 0; i < 36; i++) {
-  const duration = (0.62 + ((i * 17) % 9) * 0.075).toFixed(2);
-  const delay = (-((i * 13) % 17) * 0.11).toFixed(2);
-  const peak = (0.48 + ((i * 7) % 8) * 0.065).toFixed(2);
+for (let i = 0; i < 84; i++) {
+  const duration = (0.58 + ((i * 17) % 11) * 0.075).toFixed(2);
+  const delay = (-((i * 13) % 19) * 0.095).toFixed(2);
+  const edgeLift = Math.abs(i - 41.5) / 41.5;
+  const peak = (0.18 + edgeLift * 0.72 + ((i * 7) % 6) * 0.025).toFixed(2);
   visualiser.append($('<span class="fresh-visualiser-bar"></span>').css({
     '--bar-duration': duration + 's',
     '--bar-delay': delay + 's',
