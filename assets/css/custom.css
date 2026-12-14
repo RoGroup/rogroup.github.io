@@ -1626,3 +1626,64 @@ p {
     display: none;
   }
 }
+
+
+/* Fresh V1 decorative player spectrum */
+.header {
+  isolation: isolate;
+}
+.fresh-visualiser {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 40px;
+  height: 28px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 7%;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: .72;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.fresh-visualiser-bar {
+  display: block;
+  flex: 1 1 0;
+  max-width: 9px;
+  min-width: 2px;
+  height: 5px;
+  border-radius: 5px 5px 1px 1px;
+  transform-origin: center bottom;
+  transform: scaleY(.35);
+  background: linear-gradient(to top, #48d6cf 0%, #8ee7b8 48%, #e9f5a6 100%);
+  opacity: .58;
+  transition: height .25s ease, opacity .25s ease, transform .25s ease;
+  animation: fresh-visualiser-idle 2.8s ease-in-out infinite alternate;
+}
+.fresh-visualiser-bar:nth-child(3n) { background: linear-gradient(to top, #34c6d2, #79e0d0); }
+.fresh-visualiser-bar:nth-child(3n + 1) { background: linear-gradient(to top, #63d6b4, #c2efad); }
+.fresh-visualiser.is-playing .fresh-visualiser-bar {
+  opacity: .95;
+  animation: fresh-visualiser-dance var(--bar-duration, .9s) ease-in-out var(--bar-delay, 0s) infinite alternate;
+}
+@keyframes fresh-visualiser-dance {
+  0% { transform: scaleY(.12); }
+  35% { transform: scaleY(var(--bar-peak, .75)); }
+  68% { transform: scaleY(.28); }
+  100% { transform: scaleY(1); }
+}
+@keyframes fresh-visualiser-idle {
+  from { transform: scaleY(.22); opacity: .32; }
+  to { transform: scaleY(.48); opacity: .58; }
+}
+@media (max-width: 575.98px) {
+  .fresh-visualiser { height: 22px; bottom: 40px; gap: 2px; padding: 0 5%; }
+  .fresh-visualiser-bar { max-width: 6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fresh-visualiser-bar { animation: none !important; transform: scaleY(.3); }
+}
