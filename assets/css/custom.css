@@ -1687,3 +1687,73 @@ p {
 @media (prefers-reduced-motion: reduce) {
   .fresh-visualiser-bar { animation: none !important; transform: scaleY(.3); }
 }
+
+
+/* Fresh V1 full-width branded spectrum refinement */
+.header {
+  isolation: isolate;
+}
+.fresh-visualiser {
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 40px;
+  height: auto;
+  display: flex;
+  align-items: flex-end;
+  justify-content: stretch;
+  gap: 2px;
+  padding: 0;
+  overflow: hidden;
+  opacity: .88;
+  pointer-events: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.fresh-visualiser-bar {
+  display: block;
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  max-width: none;
+  height: 100%;
+  border-radius: 3px 3px 0 0;
+  transform-origin: center bottom;
+  transform: scaleY(.04);
+  background: linear-gradient(to top, rgba(65, 30, 145, .22) 0%, #5425b5 48%, #9b79ff 100%);
+  box-shadow: 0 0 9px rgba(132, 91, 255, .32);
+  opacity: .52;
+  animation: fresh-visualiser-idle 2.8s ease-in-out infinite alternate;
+}
+.fresh-visualiser-bar:nth-child(4n + 1) {
+  background: linear-gradient(to top, rgba(40, 53, 150, .2), #354bc5 52%, #8aa5ff);
+}
+.fresh-visualiser-bar:nth-child(4n + 2) {
+  background: linear-gradient(to top, rgba(76, 31, 153, .2), #7139d1 52%, #c0a0ff);
+}
+.fresh-visualiser.is-playing .fresh-visualiser-bar {
+  opacity: .82;
+  animation: fresh-visualiser-dance var(--bar-duration, .9s) ease-in-out var(--bar-delay, 0s) infinite alternate;
+}
+.stats {
+  z-index: 3;
+}
+.stats-right {
+  z-index: 3;
+}
+@keyframes fresh-visualiser-dance {
+  0% { transform: scaleY(.025); }
+  35% { transform: scaleY(var(--bar-peak, .75)); }
+  68% { transform: scaleY(.12); }
+  100% { transform: scaleY(1); }
+}
+@keyframes fresh-visualiser-idle {
+  from { transform: scaleY(.025); opacity: .22; }
+  to { transform: scaleY(.075); opacity: .45; }
+}
+@media (max-width: 575.98px) {
+  .fresh-visualiser { inset: 0 0 40px; gap: 1px; }
+  .fresh-visualiser-bar { border-radius: 2px 2px 0 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fresh-visualiser-bar { animation: none !important; transform: scaleY(.08); }
+}
