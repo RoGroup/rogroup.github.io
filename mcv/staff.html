@@ -2313,33 +2313,37 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
 </script>
 <script>
 (()=>{
- const board=document.getElementById('staff-board-view');
- const trams=document.getElementById('victoria-trams-view');
- if(!board||!trams)return;
- function showTrams(show,updateHash){
-  board.hidden=show;trams.hidden=!show;
-  document.querySelectorAll('.mcv-site-nav a').forEach(a=>{
-   if(a.getAttribute('href')==='staff.html#victoria-trams'){
-    if(show)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
-   }
+ const views={
+  board:document.getElementById('staff-board-view'),
+  events:document.getElementById('events-view'),
+  trams:document.getElementById('victoria-trams-view')
+ };
+ if(!views.board||!views.events||!views.trams)return;
+ function current(){return location.hash==='#events'?'events':location.hash==='#victoria-trams'?'trams':'board';}
+ function show(view,writeHistory){
+  Object.entries(views).forEach(([name,node])=>{node.hidden=name!==view;});
+  document.querySelectorAll('.mcv-site-nav a').forEach(link=>{
+   const href=link.getAttribute('href');
+   const selected=(view==='events'&&href==='staff.html#events')||(view==='trams'&&href==='staff.html#victoria-trams')||(view==='board'&&href==='staff.html');
+   if(selected)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
   });
-  if(show){
-   const frame=trams.querySelector('iframe');
-   if(frame&&frame.dataset.loaded!=='1'){frame.dataset.loaded='1';frame.src='victoria-trams-integrated.html';}
-   trams.scrollIntoView({block:'start',behavior:'auto'});
+  if(writeHistory){
+   const hash=view==='events'?'#events':view==='trams'?'#victoria-trams':'';
+   if(location.hash!==hash)history.pushState(null,'',location.pathname+location.search+hash);
   }
-  if(updateHash){const next=show?'#victoria-trams':'';if(location.hash!==next)history.pushState(null,'',location.pathname+next);}
+  if(view!=='board')window.scrollTo({top:0,behavior:'auto'});
  }
- // The shared navigation is injected by mcv-site.js on DOMContentLoaded.
- // Delegate clicks so the tab works regardless of which script finishes first.
  document.addEventListener('click',event=>{
   const link=event.target.closest('.mcv-site-nav a');
-  if(!link||link.getAttribute('href')!=='staff.html#victoria-trams')return;
-  event.preventDefault();showTrams(true,true);
+  if(!link)return;
+  const href=link.getAttribute('href');
+  const view=href==='staff.html#events'?'events':href==='staff.html#victoria-trams'?'trams':href==='staff.html'?'board':null;
+  if(!view)return;
+  event.preventDefault();show(view,true);
  });
- window.addEventListener('hashchange',()=>showTrams(location.hash==='#victoria-trams',false));
- window.addEventListener('popstate',()=>showTrams(location.hash==='#victoria-trams',false));
- showTrams(location.hash==='#victoria-trams',false);
+ window.addEventListener('hashchange',()=>show(current(),false));
+ window.addEventListener('popstate',()=>show(current(),false));
+ show(current(),false);
 })();
 </script>
 
