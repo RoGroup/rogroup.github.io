@@ -668,3 +668,33 @@ body{font-family:'Rail Alphabet 3',Arial,sans-serif;line-height:1.45}
   :root[data-theme] .tram-panel-heading{gap:9px}
   :root[data-theme] .tram-panel-mark{flex-basis:31px;width:31px;height:31px;padding:4px}
 }
+
+
+/* Set a single, shared button height across every staff-board navbar item. */
+:root[data-theme] .mcv-site-nav{
+  align-items:center;
+}
+:root[data-theme] .mcv-site-nav :is(a,button){
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  box-sizing:border-box;
+  height:52px;
+  min-height:52px;
+  padding:0 18px;
+  line-height:1;
+}
+:root[data-theme] .mcv-site-nav .mcv-metrolink-link{
+  gap:9px;
+}
+:root[data-theme] .mcv-site-nav .mcv-metrolink-mark{
+  width:21px;
+  height:21px;
+}
+@media(max-width:760px){
+  :root[data-theme] .mcv-site-nav :is(a,button){
+    height:48px;
+    min-height:48px;
+    padding:0 14px;
+  }
+}
