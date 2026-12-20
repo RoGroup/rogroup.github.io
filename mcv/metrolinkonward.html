@@ -77,7 +77,7 @@ const routeCalls={
  'trafford centre':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens',"St Peter's Square",'Deansgate-Castlefield','Cornbrook','Pomona','Wharfside','Imperial War Museum','Village','Parkway','Trafford Palazzo','The Trafford Centre'],
  'piccadilly':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens','Piccadilly']
 };
-function normaliseStopName(value){return String(value||'').trim().toLowerCase().replace(/^the\\s+/,'').replace(/\\s+/g,' ')}
+function normaliseStopName(value){return String(value||'').trim().toLowerCase().replace(/^the\s+/,'').replace(/\s+/g,' ')}
 function callsFor(destination){
  const key=normaliseStopName(destination);if(!key)return null;
  if(routeCalls[key])return {calls:routeCalls[key],shortWorking:false};
@@ -119,7 +119,7 @@ function render(data,routeBoards,routeReady){
   const minutes=Number.isFinite(w)&&w>0?w:(Number.isFinite(timeWait)&&timeWait>0?timeWait:w);
   const due=/^Arrived$/i.test(apiStatus)?'Arrived':Number.isFinite(minutes)&&minutes>0?Math.ceil(minutes)+' min':/^(Approaching|Due)$/i.test(apiStatus)?apiStatus:Number.isFinite(minutes)?'Due':(apiStatus||'—');
   const delay=d.delay_mins==null?NaN:Number(d.delay_mins),indicator=String(d.indicator||d.platform||'').trim();
-  const platform=/\\bfrom\\s+city\\b/i.test(indicator)?'Platform D':/\\bto\\s+city\\b/i.test(indicator)?'Platform A':/\\bplatform\\s*2\\b/i.test(indicator)?'Platform B':/\\bplatform\\s*3\\b/i.test(indicator)?'Platform B':indicator;
+  const platform=/\bfrom\s+city\b/i.test(indicator)?'Platform D':/\bto\s+city\b/i.test(indicator)?'Platform A':/\bplatform\s*2\b/i.test(indicator)?'Platform B':/\bplatform\s*3\b/i.test(indicator)?'Platform B':indicator;
   const meta=[platform,d.line,Number.isFinite(delay)&&Math.abs(delay)>=1?(delay>0?Math.round(delay)+' min late':Math.abs(Math.round(delay))+' min early'):''].filter(Boolean).join(' · ');
   const cityRouteEligible=/^Platform [ABC]$/i.test(platform),route=cityRouteEligible?cityRouteFor(d,routeBoards,routeReady):null;
   const routeLabel=route==='exchange'?'Via Exchange Square':route==='market'?'Via Market Street':routeReady?'City route unconfirmed':'Route data unavailable';
