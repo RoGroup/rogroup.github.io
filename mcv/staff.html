@@ -2562,7 +2562,7 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
    const w=d.wait_mins==null?NaN:Number(d.wait_mins),apiStatus=String(d.status||'').trim();
    const due=/^(Arrived|Approaching|Due)$/i.test(apiStatus)?apiStatus:Number.isFinite(w)?(w<=0?'Due':w+' min'):(apiStatus||'—');
    const delay=d.delay_mins==null?NaN:Number(d.delay_mins),indicator=String(d.indicator||d.platform||'').trim();
-   const platform=/\bfrom\s+city\b/i.test(indicator)?'Platform D':/\bto\s+city\b/i.test(indicator)?'Platform A':/\bplatform\s*2\b/i.test(indicator)?'Platform B':/\bplatform\s*3\b/i.test(indicator)?'Platform C':indicator;
+   const platform=/\bfrom\s+city\b/i.test(indicator)?'Platform D':/\bto\s+city\b/i.test(indicator)?'Platform A':/\bplatform\s*2\b/i.test(indicator)?'Platform B':/\bplatform\s*3\b/i.test(indicator)?'Platform B':indicator;
    const meta=[platform,d.line,Number.isFinite(delay)&&Math.abs(delay)>=1?(delay>0?Math.round(delay)+' min late':Math.abs(Math.round(delay))+' min early'):''].filter(Boolean).join(' · ');
    const cityRouteEligible=/^Platform [ABC]$/i.test(platform);
    const route=cityRouteEligible?cityRouteFor(d,routeBoards,routeReady):null;
