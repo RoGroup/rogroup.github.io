@@ -24,7 +24,7 @@ function matches(services,query,includeRemoved=false,now=Date.now()){
 root.MCVExplore={movements,matches,currentServices};
 if(!root.document)return;
 const $=id=>document.getElementById(id);
-const active=()=>['events','platform','calling-points'].includes(location.hash.slice(1))?location.hash.slice(1):'staff';
+const active=()=>['events','platform','calling-points','victoria-trams'].includes(location.hash.slice(1))?location.hash.slice(1):'staff';
 function card(s,extra){
  const units=[...new Set([...(s.arrivalUnits||[]),...(s.departureUnits||[])])];
  return '<article class="explore-card"><div class="explore-card-title"><button type="button" class="button" data-explore-service="'+esc(s.key)+'">'+esc(s.headcode||s.uid||'Service')+'</button><strong>'+esc(s.origin||'Unknown origin')+' → '+esc(s.dest)+'</strong><span>'+esc(s.ecs?'ECS':s.isCharter?'Passenger charter':'Passenger')+'</span></div>'+extra+'<p>'+esc(s.operator)+' · Platform '+esc(s.platform||'TBC')+' · '+esc(s.cancelledAtVictoria?'Cancelled at Victoria':s.status)+'</p><p class="detail-small">'+esc(units.length?'Units '+units.join(' + '):'Units not supplied')+(s.coaches?' · '+esc(s.coaches)+' carriages':'')+'</p></article>';
@@ -62,7 +62,7 @@ function render(){
 }
 function route(event){
  const view=active();
- for(const [name,id] of [['staff','staff-board-view'],['events','events-view'],['platform','platform-view'],['calling-points','calling-point-view']])$(id).hidden=view!==name;
+ for(const [name,id] of [['staff','staff-board-view'],['events','events-view'],['platform','platform-view'],['calling-points','calling-point-view'],['victoria-trams','victoria-trams-view']])$(id).hidden=view!==name;
  document.querySelectorAll('.mcv-site-nav a').forEach(a=>{
   const url=new URL(a.href,location.href);if(!url.pathname.endsWith('/staff.html'))return;
   const key=url.hash.slice(1)||'staff';if(key===view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
