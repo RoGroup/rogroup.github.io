@@ -2553,10 +2553,12 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
    const w=Number(d.wait_mins),due=Number.isFinite(w)?(w<=0?'Due':w+' min'):(d.status||'—'),delay=Number(d.delay_mins),indicator=String(d.indicator||d.platform||'').trim();
    const platform=/\bfrom\s+city\b/i.test(indicator)?'Platform D':/\bto\s+city\b/i.test(indicator)?'Platform A':/\bplatform\s*3\b/i.test(indicator)?'Platform B':indicator;
    const meta=[platform,d.line,Number.isFinite(delay)&&Math.abs(delay)>=1?(delay>0?Math.round(delay)+' min late':Math.abs(Math.round(delay))+' min early'):''].filter(Boolean).join(' · ');
-   const route=cityRouteFor(d,routeBoards,routeReady);
+   const cityRouteEligible=/^Platform [ABC]$/i.test(platform);
+   const route=cityRouteEligible?cityRouteFor(d,routeBoards,routeReady):null;
    const routeLabel=route==='exchange'?'Via Exchange Square':route==='market'?'Via Market Street':routeReady?'City route unconfirmed':'Route data unavailable';
    const routeClass=route?'matched':'unconfirmed';
-   return '<div class="tram-row"><div><div class="tram-destination">'+esc(d.destination)+'</div><div class="tram-meta">'+esc(meta)+'</div><div class="tram-route-line"><span class="tram-route-badge '+routeClass+'">'+esc(routeLabel)+'</span></div>'+callingPointsMarkup(d.destination)+'</div><div class="tram-due">'+esc(due)+'</div><div class="tram-formation">'+esc(d.carriages||'—')+'</div></div>';
+   const routeMarkup=cityRouteEligible?'<div class="tram-route-line"><span class="tram-route-badge '+routeClass+'">'+esc(routeLabel)+'</span></div>':'';
+   return '<div class="tram-row"><div><div class="tram-destination">'+esc(d.destination)+'</div><div class="tram-meta">'+esc(meta)+'</div>'+routeMarkup+callingPointsMarkup(d.destination)+'</div><div class="tram-due">'+esc(due)+'</div><div class="tram-formation">'+esc(d.carriages||'—')+'</div></div>';
   }).join(''):'<p class="placeholder">No live departures are currently being supplied.</p>';
   const alerts=[...(data.stop_alerts||[]),...(data.line_alerts||[])];
   el('tram-alerts').hidden=!alerts.length;
