@@ -732,7 +732,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 <link rel="stylesheet" href="mcv-operations.css?v=20261026-2">
 <link rel="stylesheet" href="mcv-events.css?v=20261026-1">
 <link rel="stylesheet" href="mcv-explore.css?v=20261026-1">
-<link rel="stylesheet" href="mcv-brand.css?v=20261220-tram-calls">
+<link rel="stylesheet" href="mcv-brand.css?v=20261220-tram-short-working">
 </head>
 <body>
 <header class="top">
@@ -2495,7 +2495,7 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
   'piccadilly':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens','Piccadilly']
  };
  function normaliseStopName(value){
-  return String(value||'').trim().toLowerCase().replace(/^the\\s+/,'').replace(/\\s+/g,' ');
+  return String(value||'').trim().toLowerCase().replace(/^the\s+/,'').replace(/\s+/g,' ');
  }
  function callsFor(destination){
   const key=normaliseStopName(destination);
