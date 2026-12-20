@@ -140,7 +140,7 @@
       }
       if(page==='staff.html'){
         const a=document.createElement('a');a.href='staff.html#events';a.textContent='Events';nav.append(a);
-        const trams=document.createElement('a');trams.href='victoria.html';trams.textContent='Victoria trams';nav.append(trams);
+        const trams=document.createElement('a');trams.href='staff.html#victoria-trams';trams.textContent='Victoria trams';nav.append(trams);
       }
       const header=document.querySelector('header,.top');
       if(header)header.insertAdjacentElement('afterend',nav);else document.body.prepend(nav);
