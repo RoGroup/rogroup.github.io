@@ -63,6 +63,27 @@ footer{flex:none;padding:8px clamp(18px,3vw,48px);font-size:9px;gap:8px}
 #departures .tram-call-separator{padding:0 3px}
 #departures .wait{font-size:clamp(18px,1.65vw,25px)}
 #departures .platform span{font-size:11px;padding:5px 7px}
+/* PIS card sizing: fit readable content inside each allocated grid cell. */
+#departures .tram{padding:7px 12px;gap:8px;grid-template-columns:minmax(0,1fr) 82px 66px;overflow:hidden;align-content:center}
+#departures .tram>div:first-child{min-width:0;overflow:hidden}
+#departures .destination{font-size:clamp(18px,1.35vw,22px);line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#departures .direction{font-size:11px;line-height:1.15;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#departures .tram-route-line{margin-top:4px;line-height:1}
+#departures .tram-route-badge{font-size:9px;padding:3px 6px}
+#departures .tram-calls{display:block;margin-top:4px;font-size:10px;line-height:1.15;white-space:normal;overflow:hidden;max-width:100%;max-height:2.3em}
+#departures .tram-calls-list{display:inline;font-size:10px;line-height:1.15;white-space:normal}
+#departures .tram-call-separator{padding:0 2px}
+#departures .tram-short-working{font-size:9px}
+#departures .wait{font-size:clamp(17px,1.5vw,23px)}
+#departures .platform span{min-width:0;padding:5px 7px;font-size:10px}
+@media(max-height:760px) and (min-width:901px){
+ #departures .tram{padding:4px 10px}
+ #departures .destination{font-size:18px}
+ #departures .direction{font-size:10px}
+ #departures .tram-calls,#departures .tram-calls-list{font-size:9px}
+ #departures .tram-route-line{margin-top:2px}
+ #departures .tram-route-badge{font-size:8px;padding:2px 5px}
+}
 @media(max-width:900px){#departures{grid-template-columns:1fr}#departures .tram:nth-child(odd){border-right:0}#departures .tram:nth-child(2){border-top:1px solid var(--line)}}@media(max-width:700px){.top{padding:12px 15px;gap:9px;flex-wrap:wrap}.identity{gap:10px}.logo{width:58px;height:58px}.titleblock{padding-left:10px}h1{font-size:18px}.location-kicker{font-size:8px}.subhead{font-size:9px}.clock{font-size:22px}.top-right{margin-left:auto;gap:8px}.theme-toggle{min-width:auto;padding:7px}.intro{align-items:flex-start;flex-direction:column}.interchange{gap:7px}.board-head,.tram{grid-template-columns:minmax(0,1fr) 94px;gap:8px;padding-left:12px;padding-right:12px}#departures .tram{grid-template-columns:minmax(0,1fr) 94px;min-height:64px}.board-head div:last-child{display:none}.tram .platform{grid-column:1/-1;text-align:left;font-size:13px}#departures .tram .platform{grid-column:1/-1;text-align:left}.tram .platform span{min-width:0;padding:5px 9px}.destination{font-size:20px}.wait{font-size:22px}.board-head{font-size:10px}.board-head div:nth-child(2){text-align:right}footer{padding:12px 15px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
