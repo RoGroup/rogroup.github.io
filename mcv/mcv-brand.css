@@ -547,15 +547,18 @@ body{font-family:'Rail Alphabet 3',Arial,sans-serif;line-height:1.45}
 
 /* Compact GBR-inspired masthead: red / white / blue livery on a deep navy body. */
 :root[data-theme] .top{
-  padding:12px clamp(16px,3vw,42px);
+  padding:13px clamp(16px,3vw,42px);
   gap:18px;
   min-height:72px;
   box-sizing:border-box;
 }
 :root[data-theme] .top::before{
-  height:5px;
-  /* One continuous red / white / blue stripe: no navy cut-outs or accidental gaps. */
-  background:linear-gradient(90deg,#d52b36 0 33.333%,#ffffff 33.333% 66.666%,#0876b9 66.666% 100%);
+  height:7px;
+  /* Inspired by the train's actual livery: a red sweep, fine white pinstripe and GBR blue. */
+  background:linear-gradient(112deg,
+    #d52b36 0 30.8%,
+    #ffffff 30.8% 31.8%,
+    #0876b9 31.8% 100%);
 }
 :root[data-theme] .identity{gap:16px}
 :root[data-theme] .logo{width:126px;height:44px}
