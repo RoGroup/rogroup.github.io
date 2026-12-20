@@ -911,6 +911,8 @@ const TIMELINE_PAST_MS=15*60*1000;
 const TIMELINE_FUTURE_MS=75*60*1000;
 const STAFF_FEED_URL='https://mcv-rdm-proxy.railstaffhub.uk/staff-departures';
 const STAFF_DETAILS_URL='https://mcv-rdm-proxy.railstaffhub.uk/staff-details';
+const NATIONAL_RAIL_DISRUPTIONS_URL='https://mcv-rdm-proxy.railstaffhub.uk/national-rail-disruptions';
+const NATIONAL_RAIL_REFRESH_MS=120000;
 
 function centreSignalMap(){
   const wrap=document.querySelector('.signal-frame-wrap');
@@ -948,7 +950,8 @@ function setSignalControls(enabled){
   if(!enabled)centreSignalMap();
 }
 const state = {services:[],selectedKey:'',chosenPlatform:'all',statusFilter:'all',serviceTypeFilter:'all',sortMode:'time',viewMode:'departures',callingPointView:'after',search:'',overdueFirst:false,
-  lastGood:0,feedGeneratedAt:0,feedMode:'',lastError:'',feedBusy:false,hasFirst:false,previous:new Map(),changes:[],darwinDepartureConfirmations:new Map(),platformHist:new Map(),recentDeparted:new Map(),previousStopsCache:new Map(),detailsBusy:new Set(),trustHistoryOpen:new Set(),diagnosticsOpen:false,diagnosticsSnapshot:null,diagnosticsInspectedAt:0,diagnosticsAttemptAt:0,diagnosticsRenderedAt:0,diagnosticsBusy:false,diagnosticsError:false};
+  lastGood:0,feedGeneratedAt:0,feedMode:'',lastError:'',feedBusy:false,hasFirst:false,previous:new Map(),changes:[],darwinDepartureConfirmations:new Map(),platformHist:new Map(),recentDeparted:new Map(),previousStopsCache:new Map(),detailsBusy:new Set(),trustHistoryOpen:new Set(),diagnosticsOpen:false,diagnosticsSnapshot:null,diagnosticsInspectedAt:0,diagnosticsAttemptAt:0,diagnosticsRenderedAt:0,diagnosticsBusy:false,diagnosticsError:false,
+  nationalRailNotices:[],darwinNationalRailNotices:[],nationalRailNoticesSource:'Darwin Feed',nationalRailNoticesUpdatedAt:0,nationalRailNoticesLastError:'',nationalRailNoticesBusy:false,nationalRailApiLoaded:false};
 // Preserve browser-detected Darwin departures across a page reload in this tab.
 try{
   const saved=JSON.parse(sessionStorage.getItem('mcv-darwin-departure-confirmations')||'[]');
@@ -2067,6 +2070,51 @@ function nationalRailMessages(raw){
   return list.map(item=>typeof item==='string'?item:item&&(item.xhtmlMessage||item.value||item.message||item.text)||'')
     .filter(text=>typeof text==='string'&&text.trim()&&!seen.has(text.trim())&&seen.add(text.trim()));
 }
+function nationalRailApiMessages(payload){
+  const stations=Array.isArray(payload)?payload:[payload];
+  const stationData=stations.find(item=>String(item?.crsCode||'').trim().toUpperCase()==='MCV');
+  if(!stationData||!Array.isArray(stationData.disruptions))throw new Error('Unexpected National Rail disruption response for MCV');
+  const records=stationData.disruptions.filter(item=>{
+    if(!item||typeof item!=='object'||item.isCleared===true)return false;
+    const status=String(item.status||'').trim().toLowerCase();
+    if(status&&!['active','planned'].includes(status))return false;
+    const expiry=Date.parse(item.expiryDateTime||item.endDateTime||'');
+    if(Number.isFinite(expiry)&&expiry<Date.now())return false;
+    const affected=item.affectedStation||item.affectedStations;
+    if(Array.isArray(affected)&&affected.length&&!affected.some(place=>String(place?.crsCode||'').toUpperCase()==='MCV'))return false;
+    return true;
+  });
+  const detailedOperators=new Set(records.filter(item=>{
+    const description=String(item.description||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
+    return description.length>180;
+  }).flatMap(item=>(item.affectedOperators||[]).map(operator=>String(operator?.tocCode||operator?.tocName||'').trim().toUpperCase()).filter(Boolean)));
+  const messages=[];
+  const stationAlert=String(stationData.stationAlerts||'').trim();
+  if(stationAlert){
+    const parts=stationAlert.split(/\r?\n/);
+    const heading=parts.shift().trim()||'Station information';
+    messages.push('<p><strong>'+escapeHTML(heading)+'</strong></p>'+parts.join('\n'));
+  }
+  const seen=new Set();
+  for(const item of records){
+    const summary=String(item.summary||item.title||item.category||'Service information').trim();
+    const description=String(item.description||'').trim();
+    const operators=(item.affectedOperators||[]).map(operator=>String(operator?.tocCode||operator?.tocName||'').trim().toUpperCase()).filter(Boolean);
+    // Short Darwin-style P1/P2 bulletins often repeat a full incident already
+    // supplied in the same response. Keep the detailed incident instead.
+    if(/^P\d+\s*#/i.test(description)&&operators.some(code=>detailedOperators.has(code)))continue;
+    const key=summary.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
+    if(key&&seen.has(key))continue;
+    if(key)seen.add(key);
+    let markup=summary?'<p><strong>'+summary+'</strong></p>':'';
+    if(description&&!/^P\d+\s*#/i.test(description))markup+='<div>'+description+'</div>';
+    const links=Array.isArray(item.disruptionLinks)?item.disruptionLinks:[];
+    const extra=links.filter(link=>link&&/^https?:\/\//i.test(String(link.uri||''))&&!description.includes(String(link.uri))).map(link=>'<p><a href="'+escapeHTML(link.uri)+'">'+escapeHTML(link.label||'More information')+'</a></p>').join('');
+    markup+=extra;
+    if(markup)messages.push(markup);
+  }
+  return messages;
+}
 function safeNationalRailNotice(markup){
   const parsed=new DOMParser().parseFromString(markup,'text/html');
   const output=document.createElement('div');output.className='notice';
@@ -2095,8 +2143,34 @@ function renderNationalRailNotices(){
   if(!messages.length){target.replaceChildren();delete target.dataset.messages;return}
   const key=JSON.stringify(messages);
   if(target.dataset.messages!==key){target.replaceChildren(...messages.map(safeNationalRailNotice));target.dataset.messages=key}
-  const stale=state.lastError||Date.now()-state.lastGood>STALE_MS;
-  $('national-notices-status').textContent=stale?'Manchester Victoria · last received notices · feed update overdue':'Manchester Victoria · Darwin Feed';
+  const source=state.nationalRailNoticesSource||'Darwin Feed';
+  const stale=Boolean(state.nationalRailNoticesLastError)||(state.nationalRailApiLoaded&&Date.now()-state.nationalRailNoticesUpdatedAt>3*NATIONAL_RAIL_REFRESH_MS);
+  $('national-notices-status').textContent=stale?'Manchester Victoria · '+source+' · last update overdue':'Manchester Victoria · '+source;
+}
+async function fetchNationalRailDisruptions(){
+  if(state.nationalRailNoticesBusy)return;
+  state.nationalRailNoticesBusy=true;
+  try{
+    const response=await fetch(NATIONAL_RAIL_DISRUPTIONS_URL,{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});
+    if(!response.ok)throw new Error('Proxy HTTP '+response.status);
+    const payload=await response.json();
+    const messages=nationalRailApiMessages(payload);
+    state.nationalRailApiLoaded=true;
+    state.nationalRailNotices=messages;
+    state.nationalRailNoticesSource='National Rail Disruptions API';
+    state.nationalRailNoticesUpdatedAt=Date.now();
+    state.nationalRailNoticesLastError='';
+  }catch(error){
+    state.nationalRailNoticesLastError=String(error?.message||error);
+    console.warn('National Rail disruptions:',state.nationalRailNoticesLastError);
+    if(!state.nationalRailApiLoaded){
+      state.nationalRailNotices=state.darwinNationalRailNotices||[];
+      state.nationalRailNoticesSource='Darwin Feed';
+    }
+  }finally{
+    state.nationalRailNoticesBusy=false;
+    renderNationalRailNotices();
+  }
 }
 
 function staffToolsInput(){
@@ -2194,7 +2268,9 @@ async function fetchDepartures(){if(state.feedBusy)return;state.feedBusy=true;$(
       (Array.isArray(s.origin)&&s.origin.some(o=>String(o?.crs||'').toUpperCase()!=='MCV'))
     ));
     state.unitFeedMeta=json._mcv||{};
-    state.nationalRailNotices=nationalRailMessages(json);
+    state.darwinNationalRailNotices=nationalRailMessages(json);
+    if(!state.nationalRailApiLoaded){state.nationalRailNotices=state.darwinNationalRailNotices;state.nationalRailNoticesSource='Darwin Feed';}
+    renderNationalRailNotices();
     const parsed=retainPendingEarlyTerminations(parseServices(json),state.services);
     const next=mergeTodaysVstpServices(parsed,state.unitFeedMeta?.operations,state.unitFeedMeta);
     const generated=Date.parse(json.generatedAt||json.generated_at||'');
@@ -2326,9 +2402,9 @@ for(const eventName of ['change','click'])document.addEventListener(eventName,e=
 MCVStaffTools.configure(staffToolsInput);
 readPreferences();reflectPreferences();
 applyTheme(document.documentElement.dataset.theme==='dark'?'dark':'light');
-updateClock();renderEvents();fetchDepartures();centreSignalMap();
+updateClock();renderEvents();fetchDepartures();fetchNationalRailDisruptions();centreSignalMap();
 window.addEventListener('resize',centreSignalMap);
-setInterval(updateClock,1000);setInterval(fetchDepartures,REFRESH_MS);
+setInterval(updateClock,1000);setInterval(fetchDepartures,REFRESH_MS);setInterval(fetchNationalRailDisruptions,NATIONAL_RAIL_REFRESH_MS);
 setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();renderStats();renderOperationalAlerts();renderPlatforms();renderPlatformTimeline();renderTable();renderDetails();window.dispatchEvent(new Event("mcv-board-render"))}},15000);
 </script>
 <script>
