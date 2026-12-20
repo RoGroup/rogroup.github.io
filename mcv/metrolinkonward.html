@@ -145,6 +145,17 @@ h1{color:#191617!important;font-size:clamp(25px,2.5vw,36px);font-weight:900;lett
 .clock{color:#191617!important;font-size:clamp(27px,2.2vw,34px);font-weight:900}
 .date{color:#343539!important;font-size:12px;font-weight:800;letter-spacing:.8px}
 @media(max-width:700px){.location-kicker{font-size:11px}h1{font-size:clamp(21px,5vw,28px)}.titleblock{padding-left:12px}.date{font-size:10px}}
+
+/* Restore the header's original proportions while keeping the stronger contrast. */
+.top{min-height:70px;padding:5px clamp(14px,2vw,28px);gap:18px}
+.identity{gap:18px}
+.logo{width:190px;height:54px}
+.titleblock{padding-left:18px;border-left:2px solid rgba(25,22,23,.45)}
+.location-kicker{font-size:12px;line-height:1.15;font-weight:800;letter-spacing:.7px;color:#191617!important}
+h1{font-size:clamp(24px,2.1vw,32px);line-height:1.08;font-weight:800;letter-spacing:0;text-transform:uppercase;color:#191617!important;margin:3px 0 0}
+.clock{font-size:30px;font-weight:800;line-height:1.05;color:#191617!important}
+.date{font-size:10px;font-weight:700;letter-spacing:.6px;color:#343539!important}
+@media(max-width:700px){.top{padding:8px 12px}.logo{width:145px;height:44px}.identity{gap:10px}.titleblock{padding-left:10px}.location-kicker{font-size:10px}h1{font-size:clamp(19px,4.5vw,25px)}.clock{font-size:22px}.date{font-size:9px}}
 </style>
 </head>
 <body>
