@@ -139,9 +139,23 @@ async function refresh(){
  try{
   const results=await Promise.allSettled([fetchBoard(stations.victoria),fetchBoard(stations.exchange),fetchBoard(stations.shudehill)]);
   if(results[0].status!=='fulfilled')throw results[0].reason;
-  const data=results[0].value,routeBoards={exchange:results[1].status==='fulfilled'?results[1].value:null,shudehill:results[2].status==='fulfilled'?results[2].value:null};
+  const data=results[0].value;
+  const routeBoards={exchange:results[1].status==='fulfilled'?results[1].value:null,shudehill:results[2].status==='fulfilled'?results[2].value:null};
   const routeReady=routeBoardFresh(routeBoards.exchange)&&routeBoardFresh(routeBoards.shudehill);
-  render(data,routeBoards,routeReady);$('feed-state').textContent=routeReady?'LIVE DATA · ROUTES READY':'LIVE DATA · ROUTE DATA PARTIAL';$('feed-state').style.color='var(--green)';
+  render(data,routeBoards,routeReady);
+  $('feed-state').textContent=routeReady?'LIVE DATA · ROUTES READY':'LIVE DATA · ROUTE DATA PARTIAL';
+  $('feed-state').style.color='var(--green)';
   $('updated').textContent='Last updated: '+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
- }catch(e){$('feed-state').textContent='LIVE FEED UNAVAILABLE';$('feed-state').style.color='var(--red)';$('departures').innerHTML='<div class="state">Unable to load live tram departures. '+esc(e.message)+'.<br><br>No timetable or invented departures are being shown.</div>';}
-}>
+ }catch(e){
+  $('feed-state').textContent='LIVE FEED UNAVAILABLE';
+  $('feed-state').style.color='var(--red)';
+  $('departures').innerHTML='<div class="state">Unable to load live tram departures. '+esc(e.message)+'.<br><br>No timetable or invented departures are being shown.</div>';
+ }
+}
+tick();
+refresh();
+setInterval(tick,1000);
+setInterval(refresh,REFRESH_MS);
+</script>
+</body>
+</html>
