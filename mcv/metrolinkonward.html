@@ -109,6 +109,16 @@ footer{flex:none;padding:8px clamp(18px,3vw,48px);font-size:9px;gap:8px}
 #departures .tram-calls-list.is-overflowing .tram-calls-track{animation:calling-points-scroll var(--calls-scroll-duration,24s) linear infinite}
 @keyframes calling-points-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){#departures .tram-calls-list.is-overflowing .tram-calls-track{animation:none}}
+/* Non-airport calling points should wrap naturally over multiple lines. */
+#departures .tram-calls{display:block;white-space:normal;overflow:visible;max-height:none}
+#departures .tram-calls-list{display:inline;flex:none;width:auto;min-width:0;overflow:visible;white-space:normal}
+#departures .tram-calls-track{display:inline;white-space:normal;width:auto;gap:0}
+#departures .tram-calls-content{display:inline;white-space:normal}
+#departures .tram-calls-list:not(.is-overflowing) .tram-calls-content[aria-hidden="true"]{display:none!important}
+/* Manchester Airport alone uses the single-line marquee. */
+#departures .tram-calls-list.is-overflowing{display:inline-block;vertical-align:bottom;width:calc(100% - 42px);overflow:hidden;white-space:nowrap}
+#departures .tram-calls-list.is-overflowing .tram-calls-track{display:inline-flex;width:max-content;white-space:nowrap;gap:28px}
+#departures .tram-calls-list.is-overflowing .tram-calls-content{display:inline-block;white-space:nowrap}
 </style>
 </head>
 <body>
