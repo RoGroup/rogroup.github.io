@@ -623,3 +623,22 @@ body{font-family:'Rail Alphabet 3',Arial,sans-serif;line-height:1.45}
 :root[data-theme] .top>.top-right{
   transform:translateY(-5px);
 }
+
+
+/* Manchester bee mark in the Metrolink navigation tab. */
+:root[data-theme] .mcv-site-nav .mcv-metrolink-link{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+}
+:root[data-theme] .mcv-site-nav .mcv-metrolink-mark{
+  display:block;
+  flex:0 0 21px;
+  width:21px;
+  height:21px;
+  padding:3px;
+  box-sizing:border-box;
+  object-fit:contain;
+  border-radius:4px;
+  background:#173b59;
+}
