@@ -17,7 +17,17 @@ button{font:inherit;cursor:pointer}.top{background:var(--bee-yellow);border-bott
 main{max-width:1860px;margin:auto;padding:22px clamp(16px,3vw,48px) 40px;display:flex;flex-direction:column;gap:17px;width:100%}
 .feedbar{display:flex;gap:11px;align-items:center;background:#F5F5F5;border:1px solid var(--line);border-radius:10px;padding:13px 15px;min-height:53px}.feedbar strong{color:var(--navy)}.feedbar .note{color:var(--muted);font-size:13px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#95a1ae;flex:none}.dot.ok{background:var(--green)}.dot.off{background:var(--red)}.push{margin-left:auto}
 .intro{display:flex;align-items:end;justify-content:space-between;gap:20px;border-bottom:3px solid var(--bee-black);padding:3px 0 14px}.intro h2{margin:0;font-size:clamp(22px,2.1vw,30px);font-weight:800;color:var(--navy);text-transform:uppercase}.intro p{margin:6px 0 0;color:var(--muted);font-size:13px;font-weight:600}.interchange{display:flex;align-items:center;gap:10px;flex:none;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.bee-mark{display:flex;align-items:center;justify-content:center;background:var(--bee-black);padding:6px 9px;border-radius:3px}.bee-mark img{display:block;width:110px;height:42px;object-fit:contain}.gbr-mark{display:inline-flex;align-items:center;justify-content:center;background:#fff;padding:7px 10px;border:1px solid var(--line);border-radius:3px}.gbr-mark img{display:block;width:125px;max-width:20vw;height:auto}
-.board{background:var(--card);border:1px solid var(--line);border-radius:11px;overflow:hidden}.board-head,.tram{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,190px) minmax(120px,160px);gap:18px;align-items:center}.board-head{padding:12px 18px;background:var(--bee-yellow);color:var(--bee-black);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}.board-head div:not(:first-child){text-align:center}.tram{padding:clamp(14px,1.5vw,21px) 18px;border-top:1px solid var(--line);min-height:88px}.tram:nth-child(even){background:#fff9dc}.destination{font-size:clamp(20px,2.1vw,29px);font-weight:800;line-height:1.05;color:var(--navy);overflow-wrap:anywhere}.direction{font-size:12px;font-weight:600;color:var(--muted);margin-top:6px}.wait{text-align:center;font-size:clamp(22px,2.3vw,32px);font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}.wait.due{color:var(--green)}.wait.delayed{color:var(--red)}.platform{text-align:center;font-size:15px;font-weight:800;text-transform:uppercase}.platform span{display:inline-block;min-width:75px;padding:8px 11px;background:#fff4b8;color:var(--bee-black);border:1px solid #e3c52d;border-radius:6px}.state{padding:42px 18px;text-align:center;color:var(--muted);font-size:15px;font-weight:600}.notice{display:none;padding:13px 16px;background:#fff3c6;border:1px solid #e8d69e;border-left:5px solid var(--bee-yellow);border-radius:8px;font-size:13px;line-height:1.45}.notice strong{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.08em;color:var(--navy)}
+.board{background:var(--card);border:1px solid var(--line);border-radius:11px;overflow:hidden}.board-head,.tram{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,190px) minmax(120px,160px);gap:18px;align-items:center}.board-head{padding:12px 18px;background:var(--bee-yellow);color:var(--bee-black);font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}.board-head div:not(:first-child){text-align:center}.tram{padding:clamp(14px,1.5vw,21px) 18px;border-top:1px solid var(--line);min-height:88px}.tram:nth-child(even){background:#fff9dc}.destination{font-size:clamp(20px,2.1vw,29px);font-weight:800;line-height:1.05;color:var(--navy);overflow-wrap:anywhere}.direction{font-size:12px;font-weight:600;color:var(--muted);margin-top:6px}.wait{text-align:center;font-size:clamp(22px,2.3vw,32px);font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}.wait.due{color:var(--green)}.wait.delayed{color:var(--red)}.platform{text-align:center;font-size:15px;font-weight:800;text-transform:uppercase}.platform span{display:inline-block;min-width:75px;padding:8px 11px;background:#fff4b8;color:var(--bee-black);border:1px solid #e3c52d;border-radius:6px}
+.tram-route-line{margin-top:7px}
+.tram-route-badge{display:inline-block;padding:4px 8px;border-radius:5px;font-size:11px;font-weight:800;letter-spacing:.2px;background:#fff1a8;border:1px solid #d5b62b;color:var(--bee-black)}
+.tram-route-badge.matched{background:var(--bee-black);border-color:var(--bee-black);color:var(--bee-yellow)}
+.tram-calls{margin-top:8px;font-size:12px}
+.tram-calls summary{display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:800;color:var(--bee-black);list-style-position:inside}
+.tram-calls summary span{display:inline-block;padding:1px 6px;border-radius:10px;background:var(--bee-black);color:var(--bee-yellow);font-size:10px}
+.tram-calls-list{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:8px;padding:9px 10px;background:#fff9dc;border-left:3px solid var(--bee-yellow);border-radius:4px;font-size:12px;line-height:1.45}
+.tram-call-separator{font-weight:900;color:#8a741b}
+.tram-short-working{font-size:10px;color:#8a5b00;font-weight:800}
+.state{padding:42px 18px;text-align:center;color:var(--muted);font-size:15px;font-weight:600}.notice{display:none;padding:13px 16px;background:#fff3c6;border:1px solid #e8d69e;border-left:5px solid var(--bee-yellow);border-radius:8px;font-size:13px;line-height:1.45}.notice strong{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.08em;color:var(--navy)}
 footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px clamp(18px,3vw,48px);background:var(--bee-black);color:var(--bee-yellow);font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}#feed-state{color:var(--bee-yellow)}
 @media(max-width:700px){.top{padding:12px 15px;gap:9px;flex-wrap:wrap}.identity{gap:10px}.logo{width:58px;height:58px}.titleblock{padding-left:10px}h1{font-size:18px}.location-kicker{font-size:8px}.subhead{font-size:9px}.clock{font-size:22px}.top-right{margin-left:auto;gap:8px}.theme-toggle{min-width:auto;padding:7px}.intro{align-items:flex-start;flex-direction:column}.interchange{gap:7px}.board-head,.tram{grid-template-columns:minmax(0,1fr) 94px;gap:8px;padding-left:12px;padding-right:12px}.board-head div:last-child{display:none}.tram .platform{grid-column:1/-1;text-align:left;font-size:13px}.tram .platform span{min-width:0;padding:5px 9px}.destination{font-size:20px}.wait{font-size:22px}.board-head{font-size:10px}.board-head div:nth-child(2){text-align:right}footer{padding:12px 15px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
@@ -51,29 +61,87 @@ const REFRESH_MS=20000;
 const $=id=>document.getElementById(id);
 function tick(){const n=new Date();$('time').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(n);$('date').textContent=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(n)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function render(data){
+const stations={victoria:"9400ZZMAVIC",exchange:"9400ZZMAEXS",shudehill:"9400ZZMASHU"};
+const routeCalls={
+ 'bury':['Queens Road','Abraham Moss','Crumpsall','Bowker Vale','Heaton Park','Prestwich',"Besses o' th' Barn",'Whitefield','Radcliffe','Bury'],
+ 'crumpsall':['Queens Road','Abraham Moss','Crumpsall'],
+ 'higher crumpsall':['Queens Road','Abraham Moss','Crumpsall'],
+ 'rochdale town centre':['Monsall','Central Park','Newton Heath and Moston','Failsworth','Hollinwood','South Chadderton','Freehold','Westwood','Oldham King Street','Oldham Central','Oldham Mumps','Derker','Shaw and Crompton','Newhey','Milnrow','Kingsway Business Park','Newbold','Rochdale Railway Station','Rochdale Town Centre'],
+ 'shaw and crompton':['Monsall','Central Park','Newton Heath and Moston','Failsworth','Hollinwood','South Chadderton','Freehold','Westwood','Oldham King Street','Oldham Central','Oldham Mumps','Derker','Shaw and Crompton'],
+ 'shaw':['Monsall','Central Park','Newton Heath and Moston','Failsworth','Hollinwood','South Chadderton','Freehold','Westwood','Oldham King Street','Oldham Central','Oldham Mumps','Derker','Shaw and Crompton'],
+ 'ashton-under-lyne':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens','Piccadilly','New Islington','Holt Town','Etihad Campus','Velopark','Clayton Hall','Edge Lane','Cemetery Road','Droylsden','Audenshaw','Ashton Moss','Ashton West','Ashton-under-Lyne'],
+ 'east didsbury':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens',"St Peter's Square",'Deansgate-Castlefield','Cornbrook','Trafford Bar','Firswood','Chorlton',"St Werburgh's Road",'Withington','Burton Road','West Didsbury','Didsbury Village','East Didsbury'],
+ 'manchester airport':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens',"St Peter's Square",'Deansgate-Castlefield','Cornbrook','Trafford Bar','Firswood','Chorlton',"St Werburgh's Road",'Withington','Barlow Moor Road','Sale Water Park','Northern Moor','Wythenshawe Park','Moor Road','Baguley','Roundthorn','Martinscroft','Benchill','Crossacres','Wythenshawe Town Centre','Robinswood Road','Peel Hall','Shadowmoss','Manchester Airport'],
+ 'altrincham':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens',"St Peter's Square",'Deansgate-Castlefield','Cornbrook','Trafford Bar','Old Trafford','Stretford','Dane Road','Sale','Brooklands','Timperley','Navigation Road','Altrincham'],
+ 'eccles':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens',"St Peter's Square",'Deansgate-Castlefield','Cornbrook','Exchange Quay','Salford Quays','Anchorage','Harbour City','Broadway','Weaste','Langworthy','Ladywell','Eccles'],
+ 'trafford centre':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens',"St Peter's Square",'Deansgate-Castlefield','Cornbrook','Pomona','Wharfside','Imperial War Museum','Village','Parkway','Trafford Palazzo','The Trafford Centre'],
+ 'piccadilly':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens','Piccadilly']
+};
+function normaliseStopName(value){return String(value||'').trim().toLowerCase().replace(/^the\\s+/,'').replace(/\\s+/g,' ')}
+function callsFor(destination){
+ const key=normaliseStopName(destination);if(!key)return null;
+ if(routeCalls[key])return {calls:routeCalls[key],shortWorking:false};
+ const prefixes=[];
+ for(const route of Object.values(routeCalls)){const index=route.findIndex(stop=>normaliseStopName(stop)===key);if(index>=0)prefixes.push(route.slice(0,index+1))}
+ const unique=new Map(prefixes.map(calls=>[calls.map(normaliseStopName).join('|'),calls]));
+ if(unique.size!==1)return null;
+ return {calls:[...unique.values()][0],shortWorking:true};
+}
+function departureTime(departure){return Date.parse(departure?.expected_departure_time||departure?.scheduled_departure_time||'')}
+function routeBoardFresh(board){const fetched=Date.parse(board?.fetched_at||'');return Number.isFinite(fetched)&&Math.abs(Date.now()-fetched)<=90000}
+function hasMatchingJourney(departure,board){
+ if(departure?.journey_id==null||!Array.isArray(board?.departures))return false;
+ const time=departureTime(departure);if(!Number.isFinite(time))return false;
+ return board.departures.some(other=>{
+  if(other?.timetable_only===true||other?.journey_id==null||String(other.journey_id)!==String(departure.journey_id))return false;
+  const otherTime=departureTime(other),delta=otherTime-time;
+  return Number.isFinite(otherTime)&&delta>=0&&delta<=12*60000;
+ });
+}
+function cityRouteFor(departure,routeBoards,routeReady){
+ if(!routeReady)return null;
+ const exchange=hasMatchingJourney(departure,routeBoards.exchange),market=hasMatchingJourney(departure,routeBoards.shudehill);
+ if(exchange===market)return null;
+ return exchange?'exchange':'market';
+}
+function callingPointsMarkup(destination,cityRoute){
+ const route=callsFor(destination);if(!route)return '';
+ const excluded=cityRoute==='exchange'?new Set(['shudehill','market street','piccadilly gardens']):cityRoute==='market'?new Set(['exchange square',...(normaliseStopName(destination)==='manchester airport'?['piccadilly gardens']:[]) ]):new Set();
+ const calls=route.calls.filter(stop=>!excluded.has(normaliseStopName(stop)));
+ const shortLabel=route.shortWorking?' <span class="tram-short-working">Short working</span>':'';
+ return '<details class="tram-calls"><summary>Calling points <span>'+calls.length+'</span>'+shortLabel+'</summary><div class="tram-calls-list">'+calls.map((stop,index)=>(index?'<span class="tram-call-separator" aria-hidden="true">›</span>':'')+'<span>'+esc(stop)+'</span>').join('')+'</div></details>';
+}
+function render(data,routeBoards,routeReady){
  const rows=(data.departures||[]).filter(d=>d.destination&&d.timetable_only!==true).sort((a,b)=>Number(a.wait_mins??999)-Number(b.wait_mins??999));
- if(!rows.length){$('departures').innerHTML='<div class="state">No live departures are currently being supplied for Manchester Victoria.</div>'}
- else $('departures').innerHTML=rows.slice(0,12).map(d=>{
-  const w=Number(d.wait_mins),due=Number.isFinite(w)?(w<=0?'Due':Math.round(w)+' min'):(d.status||'—');
-  const tram=d.carriages||'—',delay=Number(d.delay_mins);
-  const detail=[d.indicator,d.line,Number.isFinite(delay)&&Math.abs(delay)>=1?(delay>0?Math.round(delay)+' min late':Math.abs(Math.round(delay))+' min early'):''].filter(Boolean).join(' · ');
-  return '<article class="tram"><div><div class="destination">'+esc(d.destination)+'</div><div class="direction">'+esc(detail||'Metrolink service')+'</div></div><div class="wait'+(Number.isFinite(w)&&w<=0?' due':'')+'">'+esc(due)+'</div><div class="platform"><span>'+esc(tram)+'</span></div></article>';
- }).join('');
+ $('departures').innerHTML=rows.length?rows.slice(0,20).map(d=>{
+  const w=d.wait_mins==null?NaN:Number(d.wait_mins),apiStatus=String(d.status||'').trim();
+  const expectedTime=departureTime(d),timeWait=Number.isFinite(expectedTime)?Math.ceil((expectedTime-Date.now())/60000):NaN;
+  const minutes=Number.isFinite(w)&&w>0?w:(Number.isFinite(timeWait)&&timeWait>0?timeWait:w);
+  const due=/^Arrived$/i.test(apiStatus)?'Arrived':Number.isFinite(minutes)&&minutes>0?Math.ceil(minutes)+' min':/^(Approaching|Due)$/i.test(apiStatus)?apiStatus:Number.isFinite(minutes)?'Due':(apiStatus||'—');
+  const delay=d.delay_mins==null?NaN:Number(d.delay_mins),indicator=String(d.indicator||d.platform||'').trim();
+  const platform=/\\bfrom\\s+city\\b/i.test(indicator)?'Platform D':/\\bto\\s+city\\b/i.test(indicator)?'Platform A':/\\bplatform\\s*2\\b/i.test(indicator)?'Platform B':/\\bplatform\\s*3\\b/i.test(indicator)?'Platform B':indicator;
+  const meta=[platform,d.line,Number.isFinite(delay)&&Math.abs(delay)>=1?(delay>0?Math.round(delay)+' min late':Math.abs(Math.round(delay))+' min early'):''].filter(Boolean).join(' · ');
+  const cityRouteEligible=/^Platform [ABC]$/i.test(platform),route=cityRouteEligible?cityRouteFor(d,routeBoards,routeReady):null;
+  const routeLabel=route==='exchange'?'Via Exchange Square':route==='market'?'Via Market Street':routeReady?'City route unconfirmed':'Route data unavailable';
+  const routeMarkup=cityRouteEligible?'<div class="tram-route-line"><span class="tram-route-badge '+(route?'matched':'unconfirmed')+'">'+esc(routeLabel)+'</span></div>':'';
+  return '<article class="tram"><div><div class="destination">'+esc(d.destination)+'</div><div class="direction">'+esc(meta||'Metrolink service')+'</div>'+routeMarkup+callingPointsMarkup(d.destination,route)+'</div><div class="wait'+(Number.isFinite(w)&&w<=0?' due':'')+'">'+esc(due)+'</div><div class="platform"><span>'+esc(d.carriages||'—')+'</span></div></article>';
+ }).join(''):'<div class="state">No live departures are currently being supplied for Manchester Victoria.</div>';
  const alerts=[...(data.stop_alerts||[]),...(data.line_alerts||[])];
  $('notice').style.display=alerts.length?'block':'none';
  if(alerts.length)$('notice-text').textContent=[...new Set(alerts.map(a=>a.title||'').filter(Boolean))].slice(0,4).join(' · ');
 }
+async function fetchBoard(atcoCode){
+ const r=await fetch(API_BASE+'?atco_code='+encodeURIComponent(atcoCode)+'&limit=20',{cache:'no-store'});
+ if(!r.ok)throw new Error('Live feed returned HTTP '+r.status);
+ const board=await r.json();if(!Array.isArray(board.departures))throw new Error(board.error||'Unexpected API response');return board;
+}
 async function refresh(){
  try{
-  const r=await fetch(API_BASE+'?atco_code='+encodeURIComponent(ATCO_CODE)+'&limit=20',{cache:'no-store'});
-  if(!r.ok)throw new Error('Live feed returned HTTP '+r.status);
-  const data=await r.json();if(!Array.isArray(data.departures))throw new Error(data.error||'Unexpected API response');
-  render(data);$('feed-state').textContent='LIVE DATA';$('feed-state').style.color='var(--green)';
+  const results=await Promise.allSettled([fetchBoard(stations.victoria),fetchBoard(stations.exchange),fetchBoard(stations.shudehill)]);
+  if(results[0].status!=='fulfilled')throw results[0].reason;
+  const data=results[0].value,routeBoards={exchange:results[1].status==='fulfilled'?results[1].value:null,shudehill:results[2].status==='fulfilled'?results[2].value:null};
+  const routeReady=routeBoardFresh(routeBoards.exchange)&&routeBoardFresh(routeBoards.shudehill);
+  render(data,routeBoards,routeReady);$('feed-state').textContent=routeReady?'LIVE DATA · ROUTES READY':'LIVE DATA · ROUTE DATA PARTIAL';$('feed-state').style.color='var(--green)';
   $('updated').textContent='Last updated: '+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
  }catch(e){$('feed-state').textContent='LIVE FEED UNAVAILABLE';$('feed-state').style.color='var(--red)';$('departures').innerHTML='<div class="state">Unable to load live tram departures. '+esc(e.message)+'.<br><br>No timetable or invented departures are being shown.</div>';}
-}
-tick();setInterval(tick,1000);refresh();setInterval(refresh,REFRESH_MS);
-</script>
-</body>
-</html>
+}>
