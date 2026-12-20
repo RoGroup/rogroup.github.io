@@ -65,60 +65,34 @@ footer{padding:12px 18px;background:#0b1117;border-top:1px solid var(--line);dis
 <footer><span>RADCLIFFE · METROLINK</span><span id="feed-state">Connecting to live feed…</span><span id="updated">Last updated: --</span></footer>
 <script>
 'use strict';
-const API_URL = "https://metrolink.transportstatistics.com/api/departures/9400ZZMARAD/?include_alerts=true&limit=20";
-const REFRESH_MS = 20000;
-const $ = id => document.getElementById(id);
-function tick(){
- const now=new Date();
- $('time').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(now);
- $('date').textContent=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
-}
+const API_BASE="https://metrolink-live-proxy.baileykendall432.workers.dev/departures";
+const ATCO_CODE="9400ZZMARAD";
+const REFRESH_MS=20000;
+const $=id=>document.getElementById(id);
+function tick(){const n=new Date();$('time').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(n);$('date').textContent=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(n);}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function dueLabel(d){
- const n=Number(d.wait_mins);
- if(String(d.status||'').toLowerCase()==='arrived'||String(d.status||'').toLowerCase()==='due'||n<=0)return 'Due';
- if(Number.isFinite(n))return n+' min';
- return d.status||'--';
-}
 function render(data){
- const all=Array.isArray(data.departures)?data.departures:[];
- const rows=all.filter(d=>d.destination && d.destination!=='Not in Service' && d.timetable_only!==true)
-   .sort((a,b)=>Number(a.wait_mins??999)-Number(b.wait_mins??999));
- if(!rows.length){
-  $('departures').innerHTML='<div class="state">No live departures are currently being supplied for Radcliffe.</div>';
- }else{
-  $('departures').innerHTML=rows.slice(0,12).map(d=>{
-   const formation=/double/i.test(d.carriages||'')?'Double':/single/i.test(d.carriages||'')?'Single':(d.carriages||'—');
-   const due=dueLabel(d);
-   const wait=Number(d.wait_mins);
-   const waitText=Number.isFinite(wait)?(wait<=0?'Arriving':wait+' min'):'';
-   const platform=d.indicator||'Metrolink';
-   const delay=Number(d.delay_mins);
-   const delayText=Number.isFinite(delay)&&Math.abs(delay)>=1?(delay>0?Math.round(delay)+' min late':Math.abs(Math.round(delay))+' min early'):'';
-   return '<div class="departure"><div><div class="destination">'+esc(d.destination)+'</div><div class="meta">'+esc(platform)+(waitText?' · '+esc(waitText):'')+(delayText?' · '+esc(delayText):'')+'</div></div><div class="due">'+esc(due)+'</div><div class="formation">'+esc(formation)+'</div></div>';
-  }).join('');
- }
+ const rows=(data.departures||[]).filter(d=>d.destination&&d.timetable_only!==true).sort((a,b)=>Number(a.wait_mins??999)-Number(b.wait_mins??999));
+ if(!rows.length){$('departures').innerHTML='<div class="state">No live departures are currently being supplied for Radcliffe.</div>';}
+ else $('departures').innerHTML=rows.slice(0,12).map(d=>{
+  const w=Number(d.wait_mins), due=Number.isFinite(w)?(w<=0?'Due':w+' min'):(d.status||'—');
+  const formation=d.carriages||'—';
+  const delay=Number(d.delay_mins);
+  const detail=[d.indicator,d.line,Number.isFinite(delay)&&Math.abs(delay)>=1?(delay>0?Math.round(delay)+' min late':Math.abs(Math.round(delay))+' min early'):''].filter(Boolean).join(' · ');
+  return '<div class="departure"><div><div class="destination">'+esc(d.destination)+'</div><div class="meta">'+esc(detail)+'</div></div><div class="due">'+esc(due)+'</div><div class="formation">'+esc(formation)+'</div></div>';
+ }).join('');
  const alerts=[...(data.stop_alerts||[]),...(data.line_alerts||[])];
- if(alerts.length){
-  $('message').hidden=false;
-  $('message-text').textContent=[...new Set(alerts.map(a=>a.title||a.description||'').filter(Boolean))].slice(0,4).join(' · ');
- }else{$('message').hidden=true;}
+ $('message').hidden=!alerts.length;
+ if(alerts.length)$('message-text').textContent=[...new Set(alerts.map(a=>a.title||'').filter(Boolean))].slice(0,4).join(' · ');
 }
 async function refresh(){
  try{
-  const response=await fetch(API_URL,{headers:{Accept:'application/json'},cache:'no-store'});
-  if(!response.ok)throw new Error('Live tram API returned HTTP '+response.status);
-  const data=await response.json();
-  if(!data||!Array.isArray(data.departures))throw new Error('Unexpected live data response');
-  render(data);
-  $('feed-state').textContent='LIVE DATA';
-  $('feed-state').style.color='var(--green)';
+  const r=await fetch(API_BASE+'?atco_code='+encodeURIComponent(ATCO_CODE)+'&limit=20',{cache:'no-store'});
+  if(!r.ok)throw new Error('Live feed returned HTTP '+r.status);
+  const data=await r.json();if(!Array.isArray(data.departures))throw new Error(data.error||'Unexpected API response');
+  render(data);$('feed-state').textContent='LIVE DATA';$('feed-state').style.color='var(--green)';
   $('updated').textContent='Last updated: '+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
- }catch(error){
-  $('feed-state').textContent='LIVE FEED UNAVAILABLE';
-  $('feed-state').style.color='var(--red)';
-  $('departures').innerHTML='<div class="state">Unable to load the live tram feed. '+esc(error.message)+'.<br><br>No timetable or invented departures are being shown.</div>';
- }
+ }catch(e){$('feed-state').textContent='LIVE FEED UNAVAILABLE';$('feed-state').style.color='var(--red)';$('departures').innerHTML='<div class="state">Unable to load live tram departures. '+esc(e.message)+'.<br><br>No timetable or invented departures are being shown.</div>';}
 }
 tick();setInterval(tick,1000);refresh();setInterval(refresh,REFRESH_MS);
 </script>
