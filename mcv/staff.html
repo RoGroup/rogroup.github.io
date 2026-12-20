@@ -2332,6 +2332,8 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
    if(location.hash!==hash)history.pushState(null,'',location.pathname+location.search+hash);
   }
   if(view!=='board')window.scrollTo({top:0,behavior:'auto'});
+  if(view==='trams')window.dispatchEvent(new Event('mcv-trams-open'));
+
  }
  document.addEventListener('click',event=>{
   const link=event.target.closest('.mcv-site-nav a');
@@ -2354,9 +2356,10 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function render(data){const rows=(data.departures||[]).filter(d=>d.destination&&d.timetable_only!==true).sort((a,b)=>Number(a.wait_mins??999)-Number(b.wait_mins??999));el('tram-departures').innerHTML=rows.length?rows.slice(0,20).map(d=>{const w=Number(d.wait_mins),due=Number.isFinite(w)?(w<=0?'Due':w+' min'):(d.status||'—'),delay=Number(d.delay_mins),meta=[d.indicator,d.line,Number.isFinite(delay)&&Math.abs(delay)>=1?(delay>0?Math.round(delay)+' min late':Math.abs(Math.round(delay))+' min early'):''].filter(Boolean).join(' · ');return '<div class="tram-row"><div><div class="tram-destination">'+esc(d.destination)+'</div><div class="tram-meta">'+esc(meta)+'</div></div><div class="tram-due">'+esc(due)+'</div><div class="tram-formation">'+esc(d.carriages||'—')+'</div></div>';}).join(''):'<p class="placeholder">No live departures are currently being supplied.</p>';const alerts=[...(data.stop_alerts||[]),...(data.line_alerts||[])];el('tram-alerts').hidden=!alerts.length;el('tram-alerts').innerHTML=alerts.length?'<div class="tram-alert"><strong>Service information:</strong> '+esc([...new Set(alerts.map(a=>a.title).filter(Boolean))].slice(0,5).join(' · '))+'</div>':'';}
  async function load(){if(busy||document.getElementById('victoria-trams-view').hidden)return;busy=true;el('tram-feed-status').textContent='Updating…';try{const r=await fetch(api+'?atco_code='+encodeURIComponent(atco)+'&limit=20',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data.departures))throw Error(data.error||'Unexpected response');render(data);el('tram-feed-status').textContent='LIVE DATA';el('tram-updated').textContent='Last updated '+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());}catch(e){el('tram-feed-status').textContent='FEED UNAVAILABLE';el('tram-departures').innerHTML='<p class="placeholder">Unable to load live tram departures: '+esc(e.message)+'. No timetable or invented departures are shown.</p>';}finally{busy=false;}}
- function show(){const active=location.hash==='#victoria-trams';const board=el('staff-board-view'),view=el('victoria-trams-view');if(!board||!view)return;board.hidden=active;view.hidden=!active;document.querySelectorAll('.mcv-site-nav a').forEach(a=>{if(a.getAttribute('href')==='staff.html#victoria-trams'){if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}});if(active){load();window.scrollTo(0,0);}}
- document.addEventListener('click',e=>{const a=e.target.closest('.mcv-site-nav a');if(!a||a.getAttribute('href')!=='staff.html#victoria-trams')return;e.preventDefault();if(location.hash!=='#victoria-trams')history.pushState(null,'',location.pathname+'#victoria-trams');show();});
- window.addEventListener('hashchange',show);window.addEventListener('popstate',show);el('tram-refresh')?.addEventListener('click',load);show();setInterval(load,refreshMs);
+ window.addEventListener('mcv-trams-open',load);
+ el('tram-refresh')?.addEventListener('click',load);
+ if(location.hash==='#victoria-trams')load();
+ setInterval(load,refreshMs);
 })();
 </script>
 </body>
