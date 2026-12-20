@@ -882,7 +882,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 </section>
   <footer class="bottom">Manchester Victoria · Staff Display <span aria-hidden="true">·</span> <a href="directory.html">Display directory</a> <span aria-hidden="true">·</span> All times Europe/London</footer>
 <section id="victoria-trams-view" hidden aria-label="Manchester Victoria Metrolink departures" class="victoria-trams-panel">
-  <div class="victoria-trams-toolbar"><div><h2>Victoria tram departures</h2><p>Live Metrolink departures · Manchester Victoria</p></div><a class="button" href="victoria-trams.html" target="_blank" rel="noopener">Open Bee Network display ↗</a></div>
+  <div class="victoria-trams-toolbar"><div><h2>Victoria tram departures</h2><p>Live Metrolink departures · Manchester Victoria</p></div><a class="button" href="victoria-trams.html" target="_blank" rel="noopener">Open standalone tram display ↗</a></div>
   <iframe title="Manchester Victoria Metrolink departures in GBR staff-board style" src="victoria-trams-integrated.html" loading="lazy"></iframe>
 </section>
 </main>
@@ -2311,14 +2311,27 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
  const board=document.getElementById('staff-board-view');
  const trams=document.getElementById('victoria-trams-view');
  if(!board||!trams)return;
- const navLink=[...document.querySelectorAll('.mcv-site-nav a')].find(a=>a.getAttribute('href')==='staff.html#victoria-trams');
  function showTrams(show,updateHash){
   board.hidden=show;trams.hidden=!show;
-  if(navLink){if(show)navLink.setAttribute('aria-current','page');else navLink.removeAttribute('aria-current');}
-  if(show){const frame=trams.querySelector('iframe');if(frame&&frame.dataset.loaded!=='1'){frame.dataset.loaded='1';frame.src='victoria-trams-integrated.html';}trams.scrollIntoView({block:'start',behavior:'auto'});}
+  document.querySelectorAll('.mcv-site-nav a').forEach(a=>{
+   if(a.getAttribute('href')==='staff.html#victoria-trams'){
+    if(show)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+   }
+  });
+  if(show){
+   const frame=trams.querySelector('iframe');
+   if(frame&&frame.dataset.loaded!=='1'){frame.dataset.loaded='1';frame.src='victoria-trams-integrated.html';}
+   trams.scrollIntoView({block:'start',behavior:'auto'});
+  }
   if(updateHash){const next=show?'#victoria-trams':'';if(location.hash!==next)history.pushState(null,'',location.pathname+next);}
  }
- if(navLink)navLink.addEventListener('click',event=>{event.preventDefault();showTrams(true,true);});
+ // The shared navigation is injected by mcv-site.js on DOMContentLoaded.
+ // Delegate clicks so the tab works regardless of which script finishes first.
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('.mcv-site-nav a');
+  if(!link||link.getAttribute('href')!=='staff.html#victoria-trams')return;
+  event.preventDefault();showTrams(true,true);
+ });
  window.addEventListener('hashchange',()=>showTrams(location.hash==='#victoria-trams',false));
  window.addEventListener('popstate',()=>showTrams(location.hash==='#victoria-trams',false));
  showTrams(location.hash==='#victoria-trams',false);
