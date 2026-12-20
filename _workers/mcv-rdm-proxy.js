@@ -247,7 +247,8 @@ async function fetchNationalRailDisruptions(env) {
       method: 'GET',
       headers: {
         Accept: 'application/json',
-        'x-apikey': apiKey
+        'User-Agent': 'MCV-Staff-Board/1.0 (railstaffhub.uk)',
+        'x-apikey': apiKey.trim()
       },
       signal: controller.signal
     });
