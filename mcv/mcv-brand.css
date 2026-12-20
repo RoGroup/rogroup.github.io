@@ -711,3 +711,20 @@ body{font-family:'Rail Alphabet 3',Arial,sans-serif;line-height:1.45}
 :root[data-theme] .tram-call-separator{color:var(--blue);font-weight:800}
 :root[data-theme] .tram-route-note{margin-top:10px}
 @media(max-width:560px){:root[data-theme] .tram-calls{font-size:10px}:root[data-theme] .tram-calls-list{padding:7px 8px;gap:3px 5px}}
+
+
+/* Short-working badge on a route truncated to TfGM's live destination. */
+:root[data-theme] .tram-short-working{
+  display:inline-block;
+  margin-left:7px;
+  padding:2px 6px;
+  border:1px solid var(--blue);
+  border-radius:4px;
+  color:var(--blue);
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:.04em;
+  line-height:1.2;
+  text-transform:uppercase;
+  vertical-align:1px;
+}
