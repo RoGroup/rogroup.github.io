@@ -66,7 +66,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:16px;fl
   <div class="interchange"><span class="bee-tag">Metrolink</span><span class="gbr-mark"><img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Great_British_Railways_logo_2026.svg" alt="Great British Railways" /></span></div>
  </section>
  <section class="board" aria-live="polite">
-  <div class="board-head"><div>Tram destination</div><div>Departure</div><div>Platform</div></div>
+  <div class="board-head"><div>Tram destination</div><div>Departure</div><div>Tram</div></div>
   <div id="departures"><div class="state">Connecting to live Metrolink departures…</div></div>
  </section>
  <div class="notice" id="notice"><strong>SERVICE INFORMATION</strong><span id="notice-text"></span></div>
@@ -74,17 +74,34 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:16px;fl
 <footer><span>Bee Network · Metrolink</span><span id="feed-state">Connecting to live feed…</span><span id="updated">Last updated: --</span><span>Railway connections · Manchester Victoria</span></footer>
 <script>
 'use strict';
-const API_URL="https://api.tfgm.com/odata/Metrolinks?$filter=StationLocation%20eq%20'Victoria'";
-const API_KEY="";
+const API_BASE="https://api.railstaffhub.uk/departures";
+const ATCO_CODE="9400ZZMAVIC";
 const REFRESH_MS=20000;
 const $=id=>document.getElementById(id);
 function tick(){const n=new Date();$('time').textContent=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(n);$('date').textContent=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(n)}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function normalise(payload){const records=Array.isArray(payload?.value)?payload.value:(Array.isArray(payload)?payload:[]);const rows=[];for(const p of records){const direction=String(p.Direction||'').trim();const platform=String(p.Platform??p.PlatformName??'').trim();for(let i=0;i<4;i++){const destination=p['Dest'+i],status=p['Status'+i],wait=p['Wait'+i];if(!destination||!String(destination).trim())continue;const mins=Number(wait);rows.push({destination:String(destination).trim(),direction,platform,status:String(status||'').trim(),wait:Number.isFinite(mins)?mins:null})}}return rows.sort((a,b)=>(a.wait??999)-(b.wait??999))}
-function waitLabel(r){if(r.wait!==null)return r.wait<=0?'Due':r.wait+' min'+(r.wait===1?'':'s');if(r.status)return r.status;return 'See display'}
-function render(rows,records){if(!rows.length){$('departures').innerHTML='<div class="state">No upcoming tram departures are currently being supplied for Manchester Victoria.</div>'}else{$('departures').innerHTML=rows.slice(0,10).map(r=>{const label=waitLabel(r),due=r.wait!==null&&r.wait<=0,delayed=/delay/i.test(r.status);return '<article class="tram"><div><div class="destination">'+esc(r.destination)+'</div><div class="direction">'+esc(r.direction||'Metrolink service')+'</div></div><div class="wait'+(due?' due':delayed?' delayed':'')+'">'+esc(label)+'</div><div class="platform">'+(r.platform?'<span>'+esc(r.platform)+'</span>':'—')+'</div></article>'}).join('')}
-const notices=[...new Set(records.map(r=>String(r.MessageBoard||'').trim()).filter(Boolean))];if(notices.length){$('notice').style.display='block';$('notice-text').textContent=notices.join(' · ')}else{$('notice').style.display='none'}}
-async function refresh(){try{const headers={Accept:'application/json'};if(API_KEY)headers['Ocp-Apim-Subscription-Key']=API_KEY;const response=await fetch(API_URL,{headers,cache:'no-store'});if(!response.ok)throw new Error('Metrolink feed returned HTTP '+response.status);const data=await response.json();const records=Array.isArray(data?.value)?data.value:[];render(normalise(data),records);$('feed-state').textContent='LIVE DATA';$('feed-state').style.color='var(--green)';$('updated').textContent='Last updated: '+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date())}catch(error){$('feed-state').textContent='LIVE FEED UNAVAILABLE';$('feed-state').style.color='var(--red)';$('departures').innerHTML='<div class="state">Unable to connect to the TfGM live feed. '+esc(error.message)+'.<br><br>No timetable or invented departures are being shown.</div>'}}
+function render(data){
+ const rows=(data.departures||[]).filter(d=>d.destination&&d.timetable_only!==true).sort((a,b)=>Number(a.wait_mins??999)-Number(b.wait_mins??999));
+ if(!rows.length){$('departures').innerHTML='<div class="state">No live departures are currently being supplied for Manchester Victoria.</div>'}
+ else $('departures').innerHTML=rows.slice(0,12).map(d=>{
+  const w=Number(d.wait_mins),due=Number.isFinite(w)?(w<=0?'Due':Math.round(w)+' min'):(d.status||'—');
+  const tram=d.carriages||'—',delay=Number(d.delay_mins);
+  const detail=[d.indicator,d.line,Number.isFinite(delay)&&Math.abs(delay)>=1?(delay>0?Math.round(delay)+' min late':Math.abs(Math.round(delay))+' min early'):''].filter(Boolean).join(' · ');
+  return '<article class="tram"><div><div class="destination">'+esc(d.destination)+'</div><div class="direction">'+esc(detail||'Metrolink service')+'</div></div><div class="wait'+(Number.isFinite(w)&&w<=0?' due':'')+'">'+esc(due)+'</div><div class="platform"><span>'+esc(tram)+'</span></div></article>';
+ }).join('');
+ const alerts=[...(data.stop_alerts||[]),...(data.line_alerts||[])];
+ $('notice').style.display=alerts.length?'block':'none';
+ if(alerts.length)$('notice-text').textContent=[...new Set(alerts.map(a=>a.title||'').filter(Boolean))].slice(0,4).join(' · ');
+}
+async function refresh(){
+ try{
+  const r=await fetch(API_BASE+'?atco_code='+encodeURIComponent(ATCO_CODE)+'&limit=20',{cache:'no-store'});
+  if(!r.ok)throw new Error('Live feed returned HTTP '+r.status);
+  const data=await r.json();if(!Array.isArray(data.departures))throw new Error(data.error||'Unexpected API response');
+  render(data);$('feed-state').textContent='LIVE DATA';$('feed-state').style.color='var(--green)';
+  $('updated').textContent='Last updated: '+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
+ }catch(e){$('feed-state').textContent='LIVE FEED UNAVAILABLE';$('feed-state').style.color='var(--red)';$('departures').innerHTML='<div class="state">Unable to load live tram departures. '+esc(e.message)+'.<br><br>No timetable or invented departures are being shown.</div>';}
+}
 tick();setInterval(tick,1000);refresh();setInterval(refresh,REFRESH_MS);
 </script>
 </body>
