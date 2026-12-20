@@ -137,13 +137,21 @@ html,body{background:var(--paper);color:var(--ink)}
 #departures{scrollbar-color:#8a741b #242628}
 #departures::-webkit-scrollbar-track{background:#242628}
 #departures::-webkit-scrollbar-thumb{border-color:#242628}
+
+/* Improve header contrast and legibility on the fixed passenger display. */
+.location-kicker{color:#191617!important;font-size:13px;font-weight:900;letter-spacing:.8px;line-height:1.2}
+h1{color:#191617!important;font-size:clamp(25px,2.5vw,36px);font-weight:900;letter-spacing:.15px;line-height:1.12;text-transform:none}
+.titleblock{border-left:3px solid rgba(25,22,23,.55);padding-left:24px}
+.clock{color:#191617!important;font-size:clamp(27px,2.2vw,34px);font-weight:900}
+.date{color:#343539!important;font-size:12px;font-weight:800;letter-spacing:.8px}
+@media(max-width:700px){.location-kicker{font-size:11px}h1{font-size:clamp(21px,5vw,28px)}.titleblock{padding-left:12px}.date{font-size:10px}}
 </style>
 </head>
 <body>
 <header class="top">
  <div class="identity">
   <div class="home-logo" aria-label="Bee Network"><img class="logo" src="assets/bee-network-wordmark.svg" alt="Bee Network"></div>
-  <div class="titleblock"><div class="location-kicker">MANCHESTER VICTORIA</div><h1>Metrolink departures</h1></div>
+  <div class="titleblock"><div class="location-kicker">Manchester Victoria</div><h1>Tram Connections</h1></div>
  </div>
  <div class="top-right"><div><div class="clock" id="time">--:--:--</div><div class="date" id="date">--</div></div></div>
 </header>
