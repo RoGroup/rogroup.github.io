@@ -187,6 +187,15 @@ function callingPointsMarkup(destination,cityRoute){
  return '<div class="tram-calls"><span class="tram-calls-label">Calls:</span><span class="tram-calls-list"><span class="tram-calls-track"><span class="tram-calls-content">'+stopMarkup+'</span><span class="tram-calls-content" aria-hidden="true">'+stopMarkup+'</span></span></span>'+shortLabel+'</div>';
 }
 function render(data,routeBoards,routeReady){
+ // Preserve each route's animation phase across the 20-second data refresh.
+ const scrollPhases=new Map();
+ $('departures').querySelectorAll('.tram-calls-list.is-overflowing').forEach(list=>{
+  const text=list.querySelector('.tram-calls-content')?.textContent||'';
+  const animation=list.querySelector('.tram-calls-track')?.getAnimations()[0];
+  const duration=Number(animation?.effect?.getTiming()?.duration)||0;
+  const current=Number(animation?.currentTime)||0;
+  if(text&&duration>0)scrollPhases.set(text,current%duration);
+ });
  const rows=(data.departures||[]).filter(d=>d.destination&&d.timetable_only!==true).sort((a,b)=>Number(a.wait_mins??999)-Number(b.wait_mins??999));
  $('departures').style.setProperty('--pis-rows',Math.max(1,Math.ceil(Math.min(rows.length,20)/2)));
  $('departures').innerHTML=rows.length?rows.slice(0,20).map(d=>{
@@ -213,9 +222,13 @@ function render(data,routeBoards,routeReady){
    const overflow=availableWidth>0&&contentWidth>availableWidth+18;
    list.classList.toggle('is-overflowing',overflow);
    if(overflow){
-    track.style.setProperty('--calls-scroll-duration',Math.max(14,Math.min(60,(contentWidth+28)/22))+'s');
+    const duration=Math.max(14,Math.min(60,(contentWidth+28)/22));
+    track.style.setProperty('--calls-scroll-duration',duration+'s');
+    const phase=scrollPhases.get(first.textContent);
+    if(phase!=null)track.style.animationDelay='-'+(phase/1000)+'s';
    }else{
     track.style.removeProperty('--calls-scroll-duration');
+    track.style.removeProperty('animation-delay');
    }
   });
  });
