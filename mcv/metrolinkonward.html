@@ -211,8 +211,8 @@ function render(data,routeBoards,routeReady){
   if(text&&duration>0)scrollPhases.set(text,current%duration);
  });
  const rows=(data.departures||[]).filter(d=>d.destination&&d.timetable_only!==true).sort((a,b)=>Number(a.wait_mins??999)-Number(b.wait_mins??999));
- $('departures').style.setProperty('--pis-rows',Math.max(1,Math.ceil(Math.min(rows.length,20)/2)));
- $('departures').innerHTML=rows.length?rows.slice(0,20).map(d=>{
+ $('departures').style.setProperty('--pis-rows',Math.max(1,Math.ceil(Math.min(rows.length,8)/2)));
+ $('departures').innerHTML=rows.length?rows.slice(0,8).map(d=>{
   const w=d.wait_mins==null?NaN:Number(d.wait_mins),apiStatus=String(d.status||'').trim();
   const expectedTime=departureTime(d),timeWait=Number.isFinite(expectedTime)?Math.ceil((expectedTime-Date.now())/60000):NaN;
   const minutes=Number.isFinite(w)&&w>0?w:(Number.isFinite(timeWait)&&timeWait>0?timeWait:w);
