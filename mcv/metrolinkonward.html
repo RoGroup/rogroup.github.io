@@ -102,6 +102,8 @@ footer{flex:none;padding:8px clamp(18px,3vw,48px);font-size:9px;gap:8px}
 #departures .tram-calls-list{display:block;flex:1 1 0;width:0;min-width:0;overflow:hidden;white-space:nowrap}
 #departures .tram-calls-track{display:inline-flex;width:max-content;white-space:nowrap;gap:28px}
 #departures .tram-calls-content{display:inline-block;white-space:nowrap}
+#departures .tram-calls-content[aria-hidden="true"]{display:none}
+#departures .tram-calls-list.is-overflowing .tram-calls-content[aria-hidden="true"]{display:inline-block}
 #departures .tram-calls-list.is-overflowing .tram-calls-track{animation:calling-points-scroll var(--calls-scroll-duration,24s) linear infinite}
 @keyframes calling-points-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){#departures .tram-calls-list.is-overflowing .tram-calls-track{animation:none}}
