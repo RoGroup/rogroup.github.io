@@ -16,7 +16,9 @@ html,body{margin:0;min-height:100%;background:var(--bg);color:var(--white);font-
 body{min-height:100vh;display:flex;flex-direction:column}
 header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px clamp(18px,4vw,54px);background:#f7f8fa;color:#111820;border-bottom:5px solid var(--yellow)}
 .brand{display:flex;align-items:center;gap:18px;min-width:0}
-.logo{height:42px;width:auto;object-fit:contain}
+.logo{height:42px;width:auto;object-fit:contain;filter:brightness(0)}
+.bee-network-logo{display:block;width:clamp(118px,15vw,190px);height:auto;max-height:48px;object-fit:contain;flex:none}
+@media(max-width:560px){.bee-network-logo{width:92px;max-height:30px}}
 .station h1{margin:0;font-size:clamp(25px,4vw,42px);line-height:1;font-weight:900;letter-spacing:.02em;text-transform:uppercase}
 .station p{margin:7px 0 0;font-size:12px;font-weight:800;letter-spacing:.19em;text-transform:uppercase;color:#46515a}
 .clock{text-align:right;flex:none}
@@ -49,6 +51,7 @@ footer{padding:12px 18px;background:#0b1117;border-top:1px solid var(--line);dis
     <a href="staff.html" aria-label="Back to Rail Staff Hub"><img class="logo" src="assets/railstaffhublogo.png" alt="Rail Staff Hub"></a>
     <div class="station"><h1>Manchester Victoria</h1><p>Metrolink · Tram departures</p></div>
   </div>
+  <img class="bee-network-logo" src="https://i.logos-download.com/11998/2944-s1280-07ac08c2761d3f0c3d5fdf3d7edb690c.png/Bee_Network_Logo-s1280.png?dl=" alt="Bee Network logo">
   <div class="clock"><div id="time">--:--:--</div><div id="date">--</div></div>
 </header>
 <main>
