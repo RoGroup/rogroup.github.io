@@ -554,9 +554,8 @@ body{font-family:'Rail Alphabet 3',Arial,sans-serif;line-height:1.45}
 }
 :root[data-theme] .top::before{
   height:5px;
-  background:
-    linear-gradient(108deg,transparent 0 32.1%,#172b4d 32.1% 33%,transparent 33% 66.8%,#172b4d 66.8% 67.7%,transparent 67.7%),
-    linear-gradient(90deg,#d52b36 0 33.333%,#ffffff 33.333% 66.666%,#0876b9 66.666% 100%);
+  /* One continuous red / white / blue stripe: no navy cut-outs or accidental gaps. */
+  background:linear-gradient(90deg,#d52b36 0 33.333%,#ffffff 33.333% 66.666%,#0876b9 66.666% 100%);
 }
 :root[data-theme] .identity{gap:16px}
 :root[data-theme] .logo{width:126px;height:44px}
