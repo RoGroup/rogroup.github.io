@@ -616,3 +616,10 @@ body{font-family:'Rail Alphabet 3',Arial,sans-serif;line-height:1.45}
 @media(max-width:760px){
   :root[data-theme] .top::after{height:5px}
 }
+
+
+/* Lift the masthead contents slightly to leave more breathing room above the lower livery divider. */
+:root[data-theme] .top>.identity,
+:root[data-theme] .top>.top-right{
+  transform:translateY(-5px);
+}
