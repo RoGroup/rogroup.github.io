@@ -730,7 +730,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 
 <link rel="stylesheet" href="mcv-site.css?v=20261104-ra3">
 <link rel="stylesheet" href="mcv-operations.css?v=20261026-2">
-<link rel="stylesheet" href="mcv-events.css?v=20261026-1">
+<link rel="stylesheet" href="mcv-events.css?v=20261220-askmanchester">
 <link rel="stylesheet" href="mcv-explore.css?v=20261026-1">
 <link rel="stylesheet" href="mcv-brand.css?v=20261220-city-route-matching">
 </head>
@@ -859,22 +859,21 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 </div>
 <section id="events-view" hidden aria-labelledby="events-heading">
   <section class="panel events-toolbar">
-    <div class="events-heading"><div><h2 id="events-heading">Manchester events</h2><p>Upcoming performances and venue information for station planning.</p></div><button id="events-refresh" type="button" class="button">Refresh events</button></div>
+    <div class="events-heading"><div><h2 id="events-heading">Manchester events</h2><p>Local events, venues and listings across Manchester.</p></div><button id="events-refresh" type="button" class="button">Refresh events</button></div>
     <div class="events-ranges" aria-label="Event date ranges"><button type="button" class="button" data-events-range="today">Today</button><button type="button" class="button" data-events-range="tomorrow">Tomorrow</button><button type="button" class="button" data-events-range="week">Next 7 days</button><button type="button" class="button" data-events-range="future">All future dates</button></div>
     <div class="events-filters">
-      <label class="events-search">Search events or venues<input id="events-search" type="search" maxlength="100" placeholder="Event, venue or performer"></label>
+      <label class="events-search">Search events or venues<input id="events-search" type="search" maxlength="100" placeholder="Event, venue, organiser or tag"></label>
       <label>From<input id="events-from" type="date"></label><label>To<input id="events-to" type="date"></label>
       <label>Category<select id="events-category"><option value="">All categories</option></select></label>
-      <label>Venue<select id="events-venue"><option value="">All venues</option></select></label>
-      <label>Listed capacity<select id="events-capacity"><option value="0">Any capacity</option><option value="1000">1,000+</option><option value="5000">5,000+</option><option value="10000">10,000+</option></select></label>
-      <label>Sort by<select id="events-sort"><option value="date">Start date and time</option><option value="capacity">Largest listed capacity</option></select></label>
-      <label class="events-checkbox"><input id="events-victoria" type="checkbox">Victoria is the nearest listed station</label>
+      <label>Venue / location<select id="events-venue"><option value="">All venues</option></select></label>
+      <label>Price<select id="events-price"><option value="">Any price status</option><option value="free">Free</option><option value="paid">Paid</option><option value="unknown">Price not supplied</option></select></label>
+      <label>Sort by<select id="events-sort"><option value="date">Start date and time</option><option value="title">Event title A–Z</option></select></label>
     </div>
-    <p id="events-status" class="events-status" role="status" aria-live="polite">Open the Events tab to load the latest delivered file.</p>
-    <div class="events-summary"><span id="events-result-count">— performances</span><span id="events-venue-count">— venues</span><span id="events-finish-count">— estimated finishes</span></div>
+    <p id="events-status" class="events-status" role="status" aria-live="polite">Open the Events tab to load Manchester listings from AskManchester.</p>
+    <div class="events-summary"><span id="events-result-count">— events</span><span id="events-venue-count">— venues</span><span id="events-time-count">— with start times</span></div>
   </section>
   <div id="events-list" class="events-list"></div><button type="button" class="button events-load-more" id="events-more" hidden>Show more</button>
-  <p class="events-source-note">Source: Data Thistle via Rail Data Marketplace · Manchester sample. Listed capacity is not attendance or a passenger forecast. Finish times are estimates calculated only where a performance duration is supplied. All times Europe/London. Coverage is not exhaustive; listings may change.</p>
+  <p class="events-source-note">Source: AskManchester events API. All supplied start and end times are converted to Europe/London. Where the API uses a midnight UTC placeholder, the start time is shown as not supplied. Verification labels are taken directly from the listing source; check the event listing for final details, prices and availability.</p>
 </section>
 <section id="platform-view" hidden aria-labelledby="platform-view-heading">
   <div class="panel explore-toolbar"><h2 id="platform-view-heading">Platform view</h2><p>Arrivals and departures in booked order, with formations and available turnaround links.</p>
@@ -900,7 +899,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 
 <script src="mcv-data.js?v=20261208-newton-heath"></script>
 <script src="mcv-operations.js?v=20261104-health1"></script>
-<script src="mcv-events.js?v=20261026-explore" defer></script>
+<script src="mcv-events.js?v=20261220-askmanchester" defer></script>
 <script src="mcv-explore.js?v=20261220-victoria-trams-routing" defer></script>
 <script src="mcv-diagnostics.js?v=20261022-staff-tools"></script>
 <script src="mcv-service-report.js?v=20261022-1"></script>
