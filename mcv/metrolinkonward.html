@@ -119,6 +119,24 @@ footer{flex:none;padding:8px clamp(18px,3vw,48px);font-size:9px;gap:8px}
 #departures .tram-calls-list.is-overflowing{display:inline-block;vertical-align:bottom;width:calc(100% - 42px);overflow:hidden;white-space:nowrap}
 #departures .tram-calls-list.is-overflowing .tram-calls-track{display:inline-flex;width:max-content;white-space:nowrap;gap:28px}
 #departures .tram-calls-list.is-overflowing .tram-calls-content{display:inline-block;white-space:nowrap}
+
+/* Dark passenger-display palette; retain Bee Network yellow branding. */
+:root{--ink:#f4f4f4;--muted:#c2c2c2;--paper:#111214;--card:#1d1f21;--line:#3b3e41;--green:#39b879;--red:#ff7770}
+html,body{background:var(--paper);color:var(--ink)}
+.intro h2,.destination,.wait{color:#f4f4f4}
+.intro p,.direction,.tram-calls{color:#d0d0d0}
+.tram-calls-label{color:#fff}
+.board{background:var(--card);border-color:var(--line)}
+.tram:nth-child(even){background:#252729}
+#departures .tram{background:var(--card);border-color:var(--line)}
+#departures .tram:nth-child(even){background:#252729}
+#departures .tram:nth-child(odd){border-right-color:var(--line)}
+.state{color:#d0d0d0}
+.notice{background:#302b17;border-color:#77651d;border-left-color:var(--bee-yellow);color:#f4e8b2}
+.notice strong{color:var(--bee-yellow)}
+#departures{scrollbar-color:#8a741b #242628}
+#departures::-webkit-scrollbar-track{background:#242628}
+#departures::-webkit-scrollbar-thumb{border-color:#242628}
 </style>
 </head>
 <body>
