@@ -140,7 +140,7 @@
       }
       if(page==='staff.html'){
         const a=document.createElement('a');a.href='staff.html#events';a.textContent='Events';nav.append(a);
-        const trams=document.createElement('a');trams.href='staff.html#victoria-trams';trams.textContent='Metrolink';nav.append(trams);
+        const trams=document.createElement('a');trams.href='staff.html#victoria-trams';trams.className='mcv-metrolink-link';const mark=document.createElement('img');mark.className='mcv-metrolink-mark';mark.src='assets/metrolink-bee-white.svg?v=20261220';mark.alt='';mark.setAttribute('aria-hidden','true');const label=document.createElement('span');label.textContent='Metrolink';trams.append(mark,label);nav.append(trams);
       }
       const header=document.querySelector('header,.top');
       if(header)header.insertAdjacentElement('afterend',nav);else document.body.prepend(nav);
