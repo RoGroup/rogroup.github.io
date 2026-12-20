@@ -642,3 +642,29 @@ body{font-family:'Rail Alphabet 3',Arial,sans-serif;line-height:1.45}
   border-radius:4px;
   background:#173b59;
 }
+
+
+/* Repeat the white Manchester bee mark beside the Metrolink departures panel title. */
+:root[data-theme] .tram-panel-heading{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  min-width:0;
+}
+:root[data-theme] .tram-panel-mark{
+  display:block;
+  flex:0 0 36px;
+  width:36px;
+  height:36px;
+  padding:5px;
+  box-sizing:border-box;
+  object-fit:contain;
+  border-radius:6px;
+  background:#173b59;
+}
+:root[data-theme] .tram-panel-heading h2{margin:0}
+:root[data-theme] .tram-panel-heading .minor{display:block;margin-top:4px}
+@media(max-width:650px){
+  :root[data-theme] .tram-panel-heading{gap:9px}
+  :root[data-theme] .tram-panel-mark{flex-basis:31px;width:31px;height:31px;padding:4px}
+}
