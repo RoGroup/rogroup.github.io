@@ -732,7 +732,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 <link rel="stylesheet" href="mcv-operations.css?v=20261026-2">
 <link rel="stylesheet" href="mcv-events.css?v=20261026-1">
 <link rel="stylesheet" href="mcv-explore.css?v=20261026-1">
-<link rel="stylesheet" href="mcv-brand.css?v=20261220-tram-short-working">
+<link rel="stylesheet" href="mcv-brand.css?v=20261220-city-route-matching">
 </head>
 <body>
 <header class="top">
@@ -892,7 +892,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   <div class="panel-title"><div class="tram-panel-heading"><img class="tram-panel-mark" src="assets/metrolink-bee-white.svg?v=20261220" alt="" aria-hidden="true"><div><h2>Manchester Victoria · Metrolink departures</h2><span class="minor">Live Metrolink information · all platforms</span></div></div><div class="staff-tools-controls"><span id="tram-feed-status" class="tag">Connecting…</span><button type="button" class="button" id="tram-refresh">↻ Refresh</button></div></div>
   <div id="tram-departures" class="tram-departures" aria-live="polite"><p class="placeholder">Connecting to live Metrolink departures…</p></div>
   <div id="tram-alerts" class="detail-small" hidden></div>
-  <p class="detail-small tram-route-note">Calling points follow TfGM’s published route map. They show the planned route from Victoria, not live stop-by-stop tracking.</p>
+  <p class="detail-small tram-route-note">City route is inferred by matching the same live journey ID across Victoria, Exchange Square and Shudehill. Unmatched or conflicting journeys are shown as unconfirmed. Calling points follow TfGM’s published route map; they are not live stop-by-stop tracking.</p>
   <p class="detail-small" id="tram-updated">No live data received yet.</p>
 </section>
 <footer class="bottom">Manchester Victoria · Staff Display <span aria-hidden="true">·</span> <a href="directory.html">Display directory</a> <span aria-hidden="true">·</span> All times Europe/London</footer>
@@ -2478,7 +2478,7 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
 
 <script>
 (()=>{
- const api='https://api.railstaffhub.uk/departures',atco='9400ZZMAVIC',refreshMs=20000;
+ const api='https://api.railstaffhub.uk/departures',stations={victoria:'9400ZZMAVIC',exchange:'9400ZZMAEXS',shudehill:'9400ZZMASHU'},refreshMs=20000;
  const el=id=>document.getElementById(id);let busy=false;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const routeCalls={
@@ -2523,19 +2523,75 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
   const shortLabel=route.shortWorking?' <span class="tram-short-working">Short working</span>':'';
   return '<details class="tram-calls"><summary>Calling points <span>'+calls.length+'</span>'+shortLabel+'</summary><div class="tram-calls-list">'+calls.map((stop,index)=>(index?'<span class="tram-call-separator" aria-hidden="true">›</span>':'')+'<span>'+esc(stop)+'</span>').join('')+'</div></details>';
  }
- function render(data){
+ function departureTime(departure){
+  return Date.parse(departure?.expected_departure_time||departure?.scheduled_departure_time||'');
+ }
+ function routeBoardFresh(board){
+  const fetched=Date.parse(board?.fetched_at||'');
+  return Number.isFinite(fetched)&&Math.abs(Date.now()-fetched)<=90000;
+ }
+ function hasMatchingJourney(departure,board){
+  if(departure?.journey_id==null||!Array.isArray(board?.departures))return false;
+  const time=departureTime(departure);
+  if(!Number.isFinite(time))return false;
+  return board.departures.some(other=>{
+   if(other?.timetable_only===true||other?.journey_id==null||String(other.journey_id)!==String(departure.journey_id))return false;
+   const otherTime=departureTime(other);
+   return Number.isFinite(otherTime)&&Math.abs(otherTime-time)<=12*60*1000;
+  });
+ }
+ function cityRouteFor(departure,routeBoards,routeReady){
+  if(!routeReady)return null;
+  const exchange=hasMatchingJourney(departure,routeBoards.exchange);
+  const market=hasMatchingJourney(departure,routeBoards.shudehill);
+  if(exchange===market)return null;
+  return exchange?'exchange':'market';
+ }
+ function render(data,routeBoards,routeReady){
   const rows=(data.departures||[]).filter(d=>d.destination&&d.timetable_only!==true).sort((a,b)=>Number(a.wait_mins??999)-Number(b.wait_mins??999));
   el('tram-departures').innerHTML=rows.length?rows.slice(0,20).map(d=>{
    const w=Number(d.wait_mins),due=Number.isFinite(w)?(w<=0?'Due':w+' min'):(d.status||'—'),delay=Number(d.delay_mins),indicator=String(d.indicator||d.platform||'').trim();
    const platform=/\bfrom\s+city\b/i.test(indicator)?'Platform D':/\bto\s+city\b/i.test(indicator)?'Platform A':/\bplatform\s*3\b/i.test(indicator)?'Platform B':indicator;
    const meta=[platform,d.line,Number.isFinite(delay)&&Math.abs(delay)>=1?(delay>0?Math.round(delay)+' min late':Math.abs(Math.round(delay))+' min early'):''].filter(Boolean).join(' · ');
-   return '<div class="tram-row"><div><div class="tram-destination">'+esc(d.destination)+'</div><div class="tram-meta">'+esc(meta)+'</div>'+callingPointsMarkup(d.destination)+'</div><div class="tram-due">'+esc(due)+'</div><div class="tram-formation">'+esc(d.carriages||'—')+'</div></div>';
+   const route=cityRouteFor(d,routeBoards,routeReady);
+   const routeLabel=route==='exchange'?'Via Exchange Square':route==='market'?'Via Market Street':routeReady?'City route unconfirmed':'Route data unavailable';
+   const routeClass=route?'matched':'unconfirmed';
+   return '<div class="tram-row"><div><div class="tram-destination">'+esc(d.destination)+'</div><div class="tram-meta">'+esc(meta)+'</div><div class="tram-route-line"><span class="tram-route-badge '+routeClass+'">'+esc(routeLabel)+'</span></div>'+callingPointsMarkup(d.destination)+'</div><div class="tram-due">'+esc(due)+'</div><div class="tram-formation">'+esc(d.carriages||'—')+'</div></div>';
   }).join(''):'<p class="placeholder">No live departures are currently being supplied.</p>';
   const alerts=[...(data.stop_alerts||[]),...(data.line_alerts||[])];
   el('tram-alerts').hidden=!alerts.length;
   el('tram-alerts').innerHTML=alerts.length?'<div class="tram-alert"><strong>Service information:</strong> '+esc([...new Set(alerts.map(a=>a.title).filter(Boolean))].slice(0,5).join(' · '))+'</div>':'';
  }
- async function load(){if(busy||document.getElementById('victoria-trams-view').hidden)return;busy=true;el('tram-feed-status').textContent='Updating…';try{const r=await fetch(api+'?atco_code='+encodeURIComponent(atco)+'&limit=20',{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const data=await r.json();if(!Array.isArray(data.departures))throw Error(data.error||'Unexpected response');render(data);el('tram-feed-status').textContent='LIVE DATA';el('tram-updated').textContent='Last updated '+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());}catch(e){el('tram-feed-status').textContent='FEED UNAVAILABLE';el('tram-departures').innerHTML='<p class="placeholder">Unable to load live tram departures: '+esc(e.message)+'. No timetable or invented departures are shown.</p>';}finally{busy=false;}}
+ async function fetchBoard(atcoCode){
+  const response=await fetch(api+'?atco_code='+encodeURIComponent(atcoCode)+'&limit=20',{cache:'no-store'});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  const board=await response.json();
+  if(!Array.isArray(board.departures))throw Error(board.error||'Unexpected response');
+  return board;
+ }
+ async function load(){
+  if(busy||document.getElementById('victoria-trams-view').hidden)return;
+  busy=true;el('tram-feed-status').textContent='Updating…';
+  try{
+   const results=await Promise.allSettled([
+    fetchBoard(stations.victoria),fetchBoard(stations.exchange),fetchBoard(stations.shudehill)
+   ]);
+   if(results[0].status!=='fulfilled')throw results[0].reason;
+   const data=results[0].value;
+   const routeBoards={
+    exchange:results[1].status==='fulfilled'?results[1].value:null,
+    shudehill:results[2].status==='fulfilled'?results[2].value:null
+   };
+   const routeReady=routeBoardFresh(routeBoards.exchange)&&routeBoardFresh(routeBoards.shudehill);
+   render(data,routeBoards,routeReady);
+   el('tram-feed-status').textContent=routeReady?'LIVE DATA · ROUTES READY':'LIVE DATA · ROUTE DATA PARTIAL';
+   const stamp=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
+   el('tram-updated').textContent='Last updated '+stamp+(routeReady?' · city routes matched across all three stops':' · city route matching temporarily unavailable');
+  }catch(e){
+   el('tram-feed-status').textContent='FEED UNAVAILABLE';
+   el('tram-departures').innerHTML='<p class="placeholder">Unable to load live tram departures: '+esc(e.message)+'. No timetable or invented departures are shown.</p>';
+  }finally{busy=false;}
+ }
  window.addEventListener('mcv-trams-open',load);
  el('tram-refresh')?.addEventListener('click',load);
  if(location.hash==='#victoria-trams')load();
