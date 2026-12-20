@@ -331,7 +331,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 .rtt-viewer-actions a,.rtt-viewer-close{appearance:none;border:1px solid var(--line);border-radius:7px;padding:7px 10px;background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:800;text-decoration:none;cursor:pointer}
 .rtt-viewer-frame{display:block;width:100%;height:calc(100% - 52px);border:0;background:#F5F5F5}
 @media(max-width:700px){.rtt-viewer{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;border-radius:0}.rtt-viewer-head{padding:calc(9px + env(safe-area-inset-top)) 10px 9px}}
-</style>
+.victoria-trams-panel{margin-top:4px}.victoria-trams-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 14px;padding:18px 20px;background:var(--panel);border:1px solid var(--line);border-radius:10px}.victoria-trams-toolbar h2{margin:0;color:var(--text);font-size:clamp(20px,2vw,28px)}.victoria-trams-toolbar p{margin:5px 0 0;color:var(--muted);font-size:13px}.victoria-trams-panel iframe{display:block;width:100%;height:calc(100vh - 300px);min-height:560px;border:1px solid var(--line);border-radius:10px;background:var(--page)}@media(max-width:650px){.victoria-trams-toolbar{align-items:flex-start;flex-direction:column}.victoria-trams-panel iframe{height:calc(100vh - 270px);min-height:520px}}</style>
 
 
 <style id="staff-responsive-refinement">
@@ -881,9 +881,9 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   <div id="calling-point-list" class="explore-list"></div>
 </section>
   <footer class="bottom">Manchester Victoria · Staff Display <span aria-hidden="true">·</span> <a href="directory.html">Display directory</a> <span aria-hidden="true">·</span> All times Europe/London</footer>
-<section id="victoria-trams-view" hidden aria-label="Manchester Victoria Metrolink departures" style="margin-top:4px">
-<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><a class="button" href="victoria-trams.html" target="_blank" rel="noopener">Open tram display separately ↗</a></div>
-<iframe title="Manchester Victoria Metrolink departures" src="victoria-trams.html" loading="lazy" style="display:block;width:100%;height:calc(100vh - 230px);min-height:620px;border:1px solid var(--line);border-radius:10px;background:#101820"></iframe>
+<section id="victoria-trams-view" hidden aria-label="Manchester Victoria Metrolink departures" class="victoria-trams-panel">
+  <div class="victoria-trams-toolbar"><div><h2>Victoria tram departures</h2><p>Live Metrolink departures · Manchester Victoria</p></div><a class="button" href="victoria-trams.html" target="_blank" rel="noopener">Open Bee Network display ↗</a></div>
+  <iframe title="Manchester Victoria Metrolink departures in GBR staff-board style" src="victoria-trams-integrated.html" loading="lazy"></iframe>
 </section>
 </main>
 
@@ -2307,21 +2307,21 @@ setInterval(updateClock,1000);setInterval(fetchDepartures,REFRESH_MS);
 setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();renderStats();renderOperationalAlerts();renderPlatforms();renderPlatformTimeline();renderTable();renderDetails();window.dispatchEvent(new Event("mcv-board-render"))}},15000);
 </script>
 <script>
-(()=> {
+(()=>{
  const board=document.getElementById('staff-board-view');
  const trams=document.getElementById('victoria-trams-view');
  if(!board||!trams)return;
- function showFromLocation(){
-  const isTram=location.hash==='#victoria-trams';
-  board.hidden=isTram;trams.hidden=!isTram;
-  if(isTram){
-   const frame=trams.querySelector('iframe');
-   if(frame&&frame.dataset.loaded!=='1'){frame.src='victoria-trams.html';frame.dataset.loaded='1';}
-   trams.scrollIntoView({block:'start',behavior:'auto'});
-  }
+ const navLink=[...document.querySelectorAll('.mcv-site-nav a')].find(a=>a.getAttribute('href')==='staff.html#victoria-trams');
+ function showTrams(show,updateHash){
+  board.hidden=show;trams.hidden=!show;
+  if(navLink){if(show)navLink.setAttribute('aria-current','page');else navLink.removeAttribute('aria-current');}
+  if(show){const frame=trams.querySelector('iframe');if(frame&&frame.dataset.loaded!=='1'){frame.dataset.loaded='1';frame.src='victoria-trams-integrated.html';}trams.scrollIntoView({block:'start',behavior:'auto'});}
+  if(updateHash){const next=show?'#victoria-trams':'';if(location.hash!==next)history.pushState(null,'',location.pathname+next);}
  }
- window.addEventListener('hashchange',showFromLocation);
- showFromLocation();
+ if(navLink)navLink.addEventListener('click',event=>{event.preventDefault();showTrams(true,true);});
+ window.addEventListener('hashchange',()=>showTrams(location.hash==='#victoria-trams',false));
+ window.addEventListener('popstate',()=>showTrams(location.hash==='#victoria-trams',false));
+ showTrams(location.hash==='#victoria-trams',false);
 })();
 </script>
 </body>
