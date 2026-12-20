@@ -99,7 +99,7 @@ footer{flex:none;padding:8px clamp(18px,3vw,48px);font-size:9px;gap:8px}
 /* Automatically scroll long calling-point sequences across each passenger display card. */
 #departures .tram-calls{display:flex;align-items:baseline;gap:3px;max-height:none;white-space:nowrap;overflow:hidden;min-width:0}
 #departures .tram-calls-label{flex:none}
-#departures .tram-calls-list{display:block;flex:1;min-width:0;overflow:hidden;white-space:nowrap}
+#departures .tram-calls-list{display:block;flex:1 1 0;width:0;min-width:0;overflow:hidden;white-space:nowrap}
 #departures .tram-calls-track{display:inline-flex;width:max-content;white-space:nowrap;gap:28px}
 #departures .tram-calls-content{display:inline-block;white-space:nowrap}
 #departures .tram-calls-list.is-overflowing .tram-calls-track{animation:calling-points-scroll var(--calls-scroll-duration,24s) linear infinite}
@@ -202,14 +202,22 @@ function render(data,routeBoards,routeReady){
   const routeMarkup=cityRouteEligible?'<div class="tram-route-line"><span class="tram-route-badge '+(route?'matched':'unconfirmed')+'">'+esc(routeLabel)+'</span></div>':'';
   return '<article class="tram"><div><div class="destination">'+esc(d.destination)+'</div><div class="direction">'+esc(meta||'Metrolink service')+'</div>'+routeMarkup+callingPointsMarkup(d.destination,route)+'</div><div class="wait'+(Number.isFinite(w)&&w<=0?' due':'')+'">'+esc(due)+'</div><div class="platform"><span>'+esc(d.carriages||'—')+'</span></div></article>';
  }).join(''):'<div class="state">No live departures are currently being supplied for Manchester Victoria.</div>';
- $('departures').querySelectorAll('.tram-calls-list').forEach(list=>{
-  const track=list.querySelector('.tram-calls-track'),first=list.querySelector('.tram-calls-content');
-  if(!track||!first)return;
-  const duplicate=track.querySelectorAll('.tram-calls-content')[1];
-  if(duplicate)duplicate.textContent=first.textContent;
-  const overflow=first.scrollWidth>list.clientWidth+4;
-  list.classList.toggle('is-overflowing',overflow);
-  if(overflow){const distance=first.scrollWidth+28;track.style.setProperty('--calls-scroll-duration',Math.max(12,Math.min(55,distance/24))+'s');}
+ requestAnimationFrame(()=>{
+  $('departures').querySelectorAll('.tram-calls-list').forEach(list=>{
+   const track=list.querySelector('.tram-calls-track'),first=track?.querySelector('.tram-calls-content');
+   if(!track||!first)return;
+   const duplicate=track.querySelectorAll('.tram-calls-content')[1];
+   if(duplicate)duplicate.innerHTML=first.innerHTML;
+   const contentWidth=first.getBoundingClientRect().width;
+   const availableWidth=list.getBoundingClientRect().width;
+   const overflow=availableWidth>0&&contentWidth>availableWidth+18;
+   list.classList.toggle('is-overflowing',overflow);
+   if(overflow){
+    track.style.setProperty('--calls-scroll-duration',Math.max(14,Math.min(60,(contentWidth+28)/22))+'s');
+   }else{
+    track.style.removeProperty('--calls-scroll-duration');
+   }
+  });
  });
  const alerts=[...(data.stop_alerts||[]),...(data.line_alerts||[])];
  $('notice').style.display=alerts.length?'block':'none';
