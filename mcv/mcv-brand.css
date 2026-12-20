@@ -594,3 +594,25 @@ body{font-family:'Rail Alphabet 3',Arial,sans-serif;line-height:1.45}
   :root[data-theme] .subhead{font-size:8px}
   :root[data-theme] .clock{font-size:18px}
 }
+
+
+/* Place the GBR-inspired livery stripe beneath the masthead, as the navbar divider. */
+:root[data-theme] .top::before{
+  display:none!important;
+}
+:root[data-theme] .top::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  height:7px;
+  pointer-events:none;
+  background:linear-gradient(112deg,
+    #d52b36 0 30.8%,
+    #ffffff 30.8% 31.8%,
+    #0876b9 31.8% 100%);
+}
+@media(max-width:760px){
+  :root[data-theme] .top::after{height:5px}
+}
