@@ -2523,7 +2523,8 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
   // alternative crossing in the same calling-point sequence.
   const excluded=cityRoute==='exchange'
    ?new Set(['shudehill','market street'])
-   :cityRoute==='market'?new Set(['exchange square']):new Set();
+   :cityRoute==='market'?new Set(['exchange square'])
+   :new Set(['exchange square','shudehill','market street']);
   const calls=route.calls.filter(stop=>!excluded.has(normaliseStopName(stop)));
   const shortLabel=route.shortWorking?' <span class="tram-short-working">Short working</span>':'';
   return '<details class="tram-calls"><summary>Calling points <span>'+calls.length+'</span>'+shortLabel+'</summary><div class="tram-calls-list">'+calls.map((stop,index)=>(index?'<span class="tram-call-separator" aria-hidden="true">›</span>':'')+'<span>'+esc(stop)+'</span>').join('')+'</div></details>';
