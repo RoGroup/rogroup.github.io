@@ -86,6 +86,16 @@ footer{flex:none;padding:8px clamp(18px,3vw,48px);font-size:9px;gap:8px}
 }
 @media(max-width:900px){#departures{grid-template-columns:1fr}#departures .tram:nth-child(odd){border-right:0}#departures .tram:nth-child(2){border-top:1px solid var(--line)}}@media(max-width:700px){.top{padding:12px 15px;gap:9px;flex-wrap:wrap}.identity{gap:10px}.logo{width:58px;height:58px}.titleblock{padding-left:10px}h1{font-size:18px}.location-kicker{font-size:8px}.subhead{font-size:9px}.clock{font-size:22px}.top-right{margin-left:auto;gap:8px}.theme-toggle{min-width:auto;padding:7px}.intro{align-items:flex-start;flex-direction:column}.interchange{gap:7px}.board-head,.tram{grid-template-columns:minmax(0,1fr) 94px;gap:8px;padding-left:12px;padding-right:12px}#departures .tram{grid-template-columns:minmax(0,1fr) 94px;min-height:64px}.board-head div:last-child{display:none}.tram .platform{grid-column:1/-1;text-align:left;font-size:13px}#departures .tram .platform{grid-column:1/-1;text-align:left}.tram .platform span{min-width:0;padding:5px 9px}.destination{font-size:20px}.wait{font-size:22px}.board-head{font-size:10px}.board-head div:nth-child(2){text-align:right}footer{padding:12px 15px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+/* PIS overflow: keep tram cards readable and scroll the departures area when the list exceeds the screen. */
+#departures{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none;grid-auto-flow:row;grid-auto-rows:minmax(112px,auto);align-content:start;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#8a741b #ececec}
+#departures .tram{height:auto;min-height:112px;overflow:visible;align-content:center}
+#departures .tram>div:first-child{overflow:visible}
+#departures .tram-calls{display:block;max-height:3.45em;overflow:hidden}
+#departures .tram-calls-list{white-space:normal}
+#departures::-webkit-scrollbar{width:10px}
+#departures::-webkit-scrollbar-track{background:#ececec}
+#departures::-webkit-scrollbar-thumb{background:#8a741b;border:2px solid #ececec;border-radius:8px}
+@media(max-width:900px){#departures{grid-template-columns:1fr;grid-auto-rows:minmax(100px,auto)}}
 </style>
 </head>
 <body>
