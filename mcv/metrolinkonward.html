@@ -6,64 +6,37 @@
 <meta name="theme-color" content="#f7cf00">
 <title>Manchester Victoria | Metrolink connections</title>
 <style>
-@font-face{font-family:"Rail Alphabet 3";src:url("RailAlphabet3-Regular.otf") format("opentype");font-weight:400;font-display:swap}
-@font-face{font-family:"Rail Alphabet 3";src:url("RailAlphabet3-Medium.otf") format("opentype");font-weight:500 600;font-display:swap}
-@font-face{font-family:"Rail Alphabet 3";src:url("RailAlphabet3-Bold.otf") format("opentype");font-weight:700 900;font-display:swap}
-:root{color-scheme:light;--bee-yellow:#f7cf00;--bee-black:#111111;--paper:#f5f5f2;--white:#fff;--ink:#171717;--muted:#555b60;--line:#d8d8d2;--green:#087b45;--red:#c62828}
-*{box-sizing:border-box}
-html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:"Rail Alphabet 3",Arial,sans-serif}
-body{min-height:100vh;display:flex;flex-direction:column}
-header{display:flex;align-items:center;justify-content:space-between;gap:28px;padding:20px clamp(22px,3vw,54px);background:var(--bee-yellow);border-bottom:7px solid var(--bee-black)}
-.brand{display:flex;align-items:center;gap:22px;min-width:0}
-.bee-mark{display:flex;align-items:center;justify-content:center;width:78px;height:64px;padding:7px;background:var(--bee-black);border-radius:3px;flex:none}.bee-mark img{display:block;width:100%;height:100%;object-fit:contain}
-.brand-copy{min-width:0}
-.brand-copy .eyebrow{font-size:12px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
-h1{font-size:clamp(27px,3vw,45px);line-height:1;margin:5px 0 0;font-weight:900;text-transform:uppercase;letter-spacing:-.025em}
-.clock{text-align:right;flex:none}
-#time{font-size:clamp(28px,3vw,42px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
-#date{margin-top:5px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
-main{width:min(1800px,100%);margin:0 auto;padding:clamp(18px,2.5vw,38px) clamp(18px,3vw,54px);flex:1;display:flex;flex-direction:column;gap:20px}
-.intro{display:flex;align-items:end;justify-content:space-between;gap:20px;border-bottom:3px solid var(--bee-black);padding-bottom:14px}
-.intro h2{margin:0;font-size:clamp(23px,2.4vw,34px);font-weight:900;text-transform:uppercase}
-.intro p{margin:6px 0 0;color:var(--muted);font-size:15px;font-weight:600}
-.interchange{display:flex;align-items:center;gap:10px;flex:none;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
-.gbr-mark{display:inline-flex;align-items:center;justify-content:center;background:#fff;padding:7px 10px;border:1px solid #d8d8d2;border-radius:2px}.gbr-mark img{display:block;width:150px;max-width:22vw;height:auto}
-.bee-tag{background:var(--bee-yellow);color:var(--bee-black);padding:8px 11px;border:2px solid var(--bee-black)}
-.board{background:var(--white);border:2px solid var(--bee-black);box-shadow:5px 5px 0 var(--bee-yellow);overflow:hidden}
-.board-head,.tram{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,230px) minmax(145px,190px);gap:18px;align-items:center}
-.board-head{padding:13px 22px;background:var(--bee-black);color:#fff;font-size:12px;font-weight:900;letter-spacing:.13em;text-transform:uppercase}
-.board-head div:not(:first-child){text-align:center}
-#departures{min-height:260px}
-.tram{padding:clamp(15px,1.7vw,25px) 22px;border-top:1px solid var(--line);min-height:100px}
-.tram:nth-child(even){background:#f3f3ef}
-.destination{font-size:clamp(23px,2.5vw,36px);font-weight:900;line-height:1.05;text-transform:uppercase;overflow-wrap:anywhere}
-.direction{font-size:13px;font-weight:700;color:var(--muted);margin-top:7px}
-.wait{text-align:center;font-size:clamp(25px,2.8vw,39px);font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
-.wait.due{color:var(--green)}
-.wait.delayed{color:var(--red)}
-.platform{text-align:center;font-size:clamp(16px,1.7vw,22px);font-weight:900;text-transform:uppercase}
-.platform span{display:inline-block;min-width:105px;padding:10px 13px;background:var(--bee-yellow);border:2px solid var(--bee-black)}
-.state{padding:48px 22px;text-align:center;color:var(--muted);font-size:18px;font-weight:700}
-.notice{display:none;padding:14px 18px;background:#fff2b5;border-left:6px solid var(--bee-yellow);font-size:14px;line-height:1.45}
-.notice strong{display:block;margin-bottom:4px;font-size:12px;letter-spacing:.12em}
-footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:14px clamp(22px,3vw,54px);background:var(--bee-black);color:#fff;font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase}
-#feed-state{color:var(--bee-yellow)}
-@media(max-width:700px){header{padding:15px;gap:12px}.brand{gap:12px}.bee-mark{width:56px;height:42px;font-size:14px}.brand-copy .eyebrow{font-size:9px}h1{font-size:22px}.intro{align-items:flex-start;flex-direction:column}.interchange{gap:7px}.board-head,.tram{grid-template-columns:minmax(0,1fr) 94px;gap:8px;padding-left:12px;padding-right:12px}.board-head div:last-child{display:none}.tram .platform{grid-column:1/-1;text-align:left;font-size:13px}.tram .platform span{min-width:0;padding:5px 9px}.destination{font-size:20px}.wait{font-size:22px}.board-head{font-size:10px}.board-head div:nth-child(2){text-align:right}footer{padding:12px 15px}}
+@font-face{font-family:'Rail Alphabet 3';src:url('RailAlphabet3-Regular.otf?v=20261104') format('opentype');font-weight:400;font-display:swap}
+@font-face{font-family:'Rail Alphabet 3';src:url('RailAlphabet3-Medium.otf?v=20261104') format('opentype');font-weight:500 600;font-display:swap}
+@font-face{font-family:'Rail Alphabet 3';src:url('RailAlphabet3-Bold.otf?v=20261104') format('opentype');font-weight:700 800;font-display:swap}
+@font-face{font-family:'Rail Alphabet 3';src:url('RailAlphabet3-Black.otf?v=20261104') format('opentype');font-weight:900;font-display:swap}
+:root{--deep-blue:#203363;--bright-blue:#2F61AD;--traffic-red:#BE1A18;--off-white:#DDDEDD;--white:#F5F5F5;--black:#191617;--dark-grey:#343539;--navy:var(--deep-blue);--blue:var(--bright-blue);--red:var(--traffic-red);--green:#187147;--ink:var(--black);--muted:var(--dark-grey);--paper:var(--white);--card:var(--white);--line:var(--off-white);--pale:rgba(47,97,173,.08)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font:15px 'Rail Alphabet 3',Arial,Helvetica,sans-serif}
+button{font:inherit;cursor:pointer}.top{background:#F5F5F5;border-bottom:4px solid var(--blue);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px clamp(18px,3vw,48px);position:relative;z-index:2}
+.identity{display:flex;align-items:center;gap:21px;min-width:0}.home-logo{display:flex;align-items:center;flex:none;text-decoration:none}.logo{width:170px;height:56px;object-fit:contain}.titleblock{border-left:1px solid #d2dbe7;padding-left:20px}.location-kicker{font-size:10px;letter-spacing:1.1px;font-weight:800;color:var(--muted)}h1{font-size:clamp(22px,2.3vw,32px);line-height:1.1;margin:3px 0 0;font-weight:800;color:var(--navy);text-transform:uppercase}.subhead{margin-top:5px;font-size:12px;color:var(--blue);font-weight:800;letter-spacing:1.25px;text-transform:uppercase}.top-right{display:flex;gap:15px;align-items:center}.clock{color:var(--navy);font-weight:800;font-size:31px;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right}.date{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);text-align:right;margin-top:2px}.button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:7px;background:white;color:var(--navy);padding:9px 12px;font-weight:800;text-decoration:none;white-space:nowrap}.button:hover{background:#edf9ff}.theme-toggle{min-width:92px;padding:8px 10px;font-size:11px}
+main{max-width:1860px;margin:auto;padding:22px clamp(16px,3vw,48px) 40px;display:flex;flex-direction:column;gap:17px;width:100%}
+.feedbar{display:flex;gap:11px;align-items:center;background:#F5F5F5;border:1px solid var(--line);border-radius:10px;padding:13px 15px;min-height:53px}.feedbar strong{color:var(--navy)}.feedbar .note{color:var(--muted);font-size:13px}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#95a1ae;flex:none}.dot.ok{background:var(--green)}.dot.off{background:var(--red)}.push{margin-left:auto}
+.intro{display:flex;align-items:end;justify-content:space-between;gap:20px;border-bottom:3px solid var(--navy);padding:3px 0 14px}.intro h2{margin:0;font-size:clamp(22px,2.1vw,30px);font-weight:800;color:var(--navy);text-transform:uppercase}.intro p{margin:6px 0 0;color:var(--muted);font-size:13px;font-weight:600}.interchange{display:flex;align-items:center;gap:10px;flex:none;font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}.bee-mark{display:flex;align-items:center;justify-content:center;background:#191617;padding:6px 9px;border-radius:3px}.bee-mark img{display:block;width:110px;height:42px;object-fit:contain}.gbr-mark{display:inline-flex;align-items:center;justify-content:center;background:#fff;padding:7px 10px;border:1px solid var(--line);border-radius:3px}.gbr-mark img{display:block;width:125px;max-width:20vw;height:auto}
+.board{background:var(--card);border:1px solid var(--line);border-radius:11px;overflow:hidden}.board-head,.tram{display:grid;grid-template-columns:minmax(0,1fr) minmax(130px,190px) minmax(120px,160px);gap:18px;align-items:center}.board-head{padding:12px 18px;background:var(--navy);color:#F5F5F5;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}.board-head div:not(:first-child){text-align:center}.tram{padding:clamp(14px,1.5vw,21px) 18px;border-top:1px solid var(--line);min-height:88px}.tram:nth-child(even){background:#f5f7fb}.destination{font-size:clamp(20px,2.1vw,29px);font-weight:800;line-height:1.05;color:var(--navy);overflow-wrap:anywhere}.direction{font-size:12px;font-weight:600;color:var(--muted);margin-top:6px}.wait{text-align:center;font-size:clamp(22px,2.3vw,32px);font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}.wait.due{color:var(--green)}.wait.delayed{color:var(--red)}.platform{text-align:center;font-size:15px;font-weight:800;text-transform:uppercase}.platform span{display:inline-block;min-width:75px;padding:8px 11px;background:#e8f6fd;color:var(--navy);border:1px solid #ade0f6;border-radius:6px}.state{padding:42px 18px;text-align:center;color:var(--muted);font-size:15px;font-weight:600}.notice{display:none;padding:13px 16px;background:#fff3c6;border:1px solid #e8d69e;border-left:5px solid var(--blue);border-radius:8px;font-size:13px;line-height:1.45}.notice strong{display:block;margin-bottom:4px;font-size:11px;letter-spacing:.08em;color:var(--navy)}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px clamp(18px,3vw,48px);background:var(--navy);color:#F5F5F5;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}#feed-state{color:#9bd4ff}
+:root[data-theme="dark"]{--ink:#F5F5F5;--muted:#DDDEDD;--paper:#191617;--card:#343539;--line:#45464a;--pale:#203363;color-scheme:dark}
+:root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}:root[data-theme="dark"] .top{background:#203363;border-bottom-color:var(--blue)}:root[data-theme="dark"] .logo{filter:brightness(0) invert(1);opacity:.96}:root[data-theme="dark"] .titleblock{border-left-color:#343539}:root[data-theme="dark"] h1,:root[data-theme="dark"] .clock,:root[data-theme="dark"] .intro h2,:root[data-theme="dark"] .destination,:root[data-theme="dark"] .wait{color:#F5F5F5}:root[data-theme="dark"] .subhead{color:#8db9f0}:root[data-theme="dark"] .feedbar,:root[data-theme="dark"] .board{background:var(--card);border-color:var(--line)}:root[data-theme="dark"] .tram:nth-child(even){background:#292a2d}:root[data-theme="dark"] .platform span,:root[data-theme="dark"] .button{background:#343539;color:#F5F5F5;border-color:#45464a}:root[data-theme="dark"] .theme-toggle:hover,:root[data-theme="dark"] .button:hover{background:#203363}:root[data-theme="dark"] footer{background:#203363}:root[data-theme="dark"] .gbr-mark{background:#fff}:root[data-theme="dark"] .notice{background:#3c3520;color:#fff0ba;border-color:#6d5a20}:root[data-theme="dark"] .notice strong{color:#fff0ba}
+@media(max-width:700px){.top{padding:12px 15px;gap:9px;flex-wrap:wrap}.identity{gap:10px}.logo{width:105px;height:40px}.titleblock{padding-left:10px}h1{font-size:18px}.location-kicker{font-size:8px}.subhead{font-size:9px}.clock{font-size:22px}.top-right{margin-left:auto;gap:8px}.theme-toggle{min-width:auto;padding:7px}.intro{align-items:flex-start;flex-direction:column}.interchange{gap:7px}.board-head,.tram{grid-template-columns:minmax(0,1fr) 94px;gap:8px;padding-left:12px;padding-right:12px}.board-head div:last-child{display:none}.tram .platform{grid-column:1/-1;text-align:left;font-size:13px}.tram .platform span{min-width:0;padding:5px 9px}.destination{font-size:20px}.wait{font-size:22px}.board-head{font-size:10px}.board-head div:nth-child(2){text-align:right}footer{padding:12px 15px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 <body>
-<header>
- <div class="brand">
-  <div class="bee-mark"><img src="assets/metrolink-bee-white.svg" alt="Bee Network Metrolink" /></div>
-  <div class="brand-copy"><div class="eyebrow">Bee Network · Metrolink</div><h1>Manchester Victoria</h1></div>
+<header class="top">
+ <div class="identity">
+  <a class="home-logo" href="staff.html" aria-label="Manchester Victoria staff display" title="Manchester Victoria staff display"><img class="logo" src="assets/railstaffhublogo.png" alt="Rail Staff Hub"></a>
+  <div class="titleblock"><div class="location-kicker">MANCHESTER VICTORIA</div><h1>Metrolink connections</h1><div class="subhead">Great British Railways</div></div>
  </div>
- <div class="clock"><div id="time">--:--:--</div><div id="date">--</div></div>
+ <div class="top-right"><button type="button" id="theme-toggle" class="button theme-toggle" aria-pressed="false" title="Switch to dark mode">Dark mode</button><div><div class="clock" id="time">--:--:--</div><div class="date" id="date">--</div></div></div>
 </header>
 <main>
  <section class="intro">
   <div><h2>Onward tram connections</h2><p>For passengers travelling from Manchester Victoria railway station</p></div>
-  <div class="interchange"><span class="bee-tag">Metrolink</span><span class="gbr-mark"><img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Great_British_Railways_logo_2026.svg" alt="Great British Railways" /></span></div>
+  <div class="interchange"><span class="bee-mark"><img src="assets/metrolink-bee-white.svg" alt="Bee Network Metrolink"></span><span class="gbr-mark"><img src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Great_British_Railways_logo_2026.svg" alt="Great British Railways" /></span></div>
  </section>
  <section class="board" aria-live="polite">
   <div class="board-head"><div>Tram destination</div><div>Departure</div><div>Tram</div></div>
@@ -71,7 +44,7 @@ footer{display:flex;justify-content:space-between;align-items:center;gap:16px;fl
  </section>
  <div class="notice" id="notice"><strong>SERVICE INFORMATION</strong><span id="notice-text"></span></div>
 </main>
-<footer><span>Bee Network · Metrolink</span><span id="feed-state">Connecting to live feed…</span><span id="updated">Last updated: --</span><span>Railway connections · Manchester Victoria</span></footer>
+<footer><span>Manchester Victoria · Metrolink</span><span id="feed-state">Connecting to live feed…</span><span id="updated">Last updated: --</span><span>Railway connections · Manchester Victoria</span></footer>
 <script>
 'use strict';
 const API_BASE="https://api.railstaffhub.uk/departures";
@@ -102,6 +75,13 @@ async function refresh(){
   $('updated').textContent='Last updated: '+new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date());
  }catch(e){$('feed-state').textContent='LIVE FEED UNAVAILABLE';$('feed-state').style.color='var(--red)';$('departures').innerHTML='<div class="state">Unable to load live tram departures. '+esc(e.message)+'.<br><br>No timetable or invented departures are being shown.</div>';}
 }
+(function(){
+ const root=document.documentElement,button=$('theme-toggle');
+ function applyTheme(theme){root.dataset.theme=theme;const dark=theme==='dark';button.textContent=dark?'Light mode':'Dark mode';button.setAttribute('aria-pressed',String(dark));button.title=dark?'Switch to light mode':'Switch to dark mode';}
+ let saved='light';try{saved=localStorage.getItem('mcv-staff-theme')==='dark'?'dark':'light'}catch(e){}
+ applyTheme(saved);
+ button.addEventListener('click',()=>{const next=root.dataset.theme==='dark'?'light':'dark';applyTheme(next);try{localStorage.setItem('mcv-staff-theme',next)}catch(e){}});
+})();
 tick();setInterval(tick,1000);refresh();setInterval(refresh,REFRESH_MS);
 </script>
 </body>
