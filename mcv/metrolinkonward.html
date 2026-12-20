@@ -221,7 +221,9 @@ function render(data,routeBoards,routeReady){
    if(duplicate)duplicate.innerHTML=first.innerHTML;
    const contentWidth=first.getBoundingClientRect().width;
    const availableWidth=list.getBoundingClientRect().width;
-   const overflow=availableWidth>0&&contentWidth>availableWidth+18;
+   const destination=list.closest('.tram')?.querySelector('.destination')?.textContent||'';
+   const isManchesterAirport=normaliseStopName(destination)==='manchester airport';
+   const overflow=isManchesterAirport&&availableWidth>0&&contentWidth>availableWidth+18;
    list.classList.toggle('is-overflowing',overflow);
    if(overflow){
     const duration=Math.max(14,Math.min(60,(contentWidth+28)/22));
