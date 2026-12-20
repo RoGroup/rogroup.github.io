@@ -2494,14 +2494,34 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
   'trafford centre':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens',"St Peter's Square",'Deansgate-Castlefield','Cornbrook','Pomona','Wharfside','Imperial War Museum','Village','Parkway','Trafford Palazzo','The Trafford Centre'],
   'piccadilly':['Exchange Square','Shudehill','Market Street','Piccadilly Gardens','Piccadilly']
  };
+ function normaliseStopName(value){
+  return String(value||'').trim().toLowerCase().replace(/^the\\s+/,'').replace(/\\s+/g,' ');
+ }
  function callsFor(destination){
-  const key=String(destination||'').trim().toLowerCase().replace(/^the\s+/,'').replace(/\s+/g,' ');
-  return routeCalls[key]||null;
+  const key=normaliseStopName(destination);
+  if(!key)return null;
+
+  // A full published route takes precedence when the destination is a normal terminus.
+  if(routeCalls[key])return {calls:routeCalls[key],shortWorking:false};
+
+  // TfGM can change the displayed destination when a tram is short-worked.
+  // If that destination is an intermediate stop on a known route, show only
+  // the prefix up to that stop. Never choose between conflicting route prefixes.
+  const prefixes=[];
+  for(const route of Object.values(routeCalls)){
+   const index=route.findIndex(stop=>normaliseStopName(stop)===key);
+   if(index>=0)prefixes.push(route.slice(0,index+1));
+  }
+  const unique=new Map(prefixes.map(calls=>[calls.map(normaliseStopName).join('|'),calls]));
+  if(unique.size!==1)return null;
+  return {calls:[...unique.values()][0],shortWorking:true};
  }
  function callingPointsMarkup(destination){
-  const calls=callsFor(destination);
-  if(!calls)return '';
-  return '<details class="tram-calls"><summary>Calling points <span>'+calls.length+'</span></summary><div class="tram-calls-list">'+calls.map((stop,index)=>(index?'<span class="tram-call-separator" aria-hidden="true">›</span>':'')+'<span>'+esc(stop)+'</span>').join('')+'</div></details>';
+  const route=callsFor(destination);
+  if(!route)return '';
+  const calls=route.calls;
+  const shortLabel=route.shortWorking?' <span class="tram-short-working">Short working</span>':'';
+  return '<details class="tram-calls"><summary>Calling points <span>'+calls.length+'</span>'+shortLabel+'</summary><div class="tram-calls-list">'+calls.map((stop,index)=>(index?'<span class="tram-call-separator" aria-hidden="true">›</span>':'')+'<span>'+esc(stop)+'</span>').join('')+'</div></details>';
  }
  function render(data){
   const rows=(data.departures||[]).filter(d=>d.destination&&d.timetable_only!==true).sort((a,b)=>Number(a.wait_mins??999)-Number(b.wait_mins??999));
