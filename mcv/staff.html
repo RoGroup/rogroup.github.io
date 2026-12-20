@@ -364,12 +364,17 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 .ops-metric .value{margin-top:4px;font-size:16px;font-weight:900;color:var(--navy);font-variant-numeric:tabular-nums}
 .ops-metric .sub{margin-top:2px;font-size:10px;color:var(--muted)}
 .national-notices[hidden]{display:none}
-.national-notices .notice{padding:16px 18px;line-height:1.6;overflow-wrap:anywhere;border-top:1px solid var(--line);font-size:14px}
+.national-notices .notice{border-top:1px solid var(--line);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
 .national-notices .notice:first-child{border-top:0}
-.national-notices .notice>:last-child{margin-bottom:0}
-.national-notices .notice ul,.national-notices .notice ol{padding-left:22px}
-.national-notices .notice p{margin:0 0 8px}
-.national-notices .notice a{color:var(--blue);text-decoration:underline}
+.national-notices .notice-summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 18px;min-height:52px;box-sizing:border-box;cursor:pointer;list-style:none;font-weight:800;line-height:1.35}
+.national-notices .notice-summary::-webkit-details-marker{display:none}
+.national-notices .notice-summary::after{content:'+';flex:0 0 auto;font-size:20px;font-weight:500;line-height:1;color:var(--muted)}
+.national-notices .notice[open]>.notice-summary::after{content:'−'}
+.national-notices .notice-body{padding:0 18px 16px;line-height:1.6;overflow-wrap:anywhere}
+.national-notices .notice-body>:last-child{margin-bottom:0}
+.national-notices .notice-body ul,.national-notices .notice-body ol{padding-left:22px}
+.national-notices .notice-body p{margin:0 0 8px}
+.national-notices .notice-body a{color:var(--blue);text-decoration:underline}
 .ops-alerts{display:grid;gap:7px;margin-top:12px}
 .ops-alert{padding:10px 11px;border-radius:7px;border-left:4px solid var(--blue);background:#f3f9fd;font-size:11px;line-height:1.4}
 .ops-alert.warn{border-left-color:var(--amber);background:#fff8e7}
@@ -410,7 +415,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
 .alert-more{grid-column:1/-1}
 .alert-more>summary{padding:12px 4px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)}
 .alert-more .alert-items{padding:0}
-@media(max-width:760px){.alert-strip-head{flex-wrap:wrap}.alert-strip-head span{flex-basis:100%}.national-notices .notice{padding:14px;font-size:14px}}
+@media(max-width:760px){.alert-strip-head{flex-wrap:wrap}.alert-strip-head span{flex-basis:100%}.national-notices .notice{font-size:14px}.national-notices .notice-summary{padding:14px}.national-notices .notice-body{padding:0 14px 14px}}
 
 .alert-strip{margin:0 0 20px;background:#F5F5F5;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .alert-strip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);background:#f8fbfe}
@@ -2121,7 +2126,7 @@ function nationalRailApiMessages(payload){
 }
 function safeNationalRailNotice(markup){
   const parsed=new DOMParser().parseFromString(markup,'text/html');
-  const output=document.createElement('div');output.className='notice';
+  const body=document.createElement('div');body.className='notice-body';
   const allowed=new Set(['P','BR','STRONG','B','EM','I','UL','OL','LI','A']);
   function append(source,target){
     for(const node of source.childNodes){
@@ -2137,7 +2142,28 @@ function safeNationalRailNotice(markup){
       append(node,element);target.appendChild(element);
     }
   }
-  append(parsed.body,output);
+  append(parsed.body,body);
+
+  // Use the supplied bold heading as the collapsed label, leaving the rest
+  // of the sanitised notice available inside the disclosure.
+  let heading=body.firstElementChild;
+  let headingNode=heading&&heading.matches('h1,h2,h3,h4,h5,h6,strong,b')?heading:
+    heading?.querySelector('h1,h2,h3,h4,h5,h6,strong,b');
+  let title='';
+  if(headingNode){
+    title=headingNode.textContent.trim();
+    headingNode.remove();
+    if(heading&&!heading.textContent.trim()&&!heading.children.length)heading.remove();
+  }else if(heading&&heading.tagName==='P'&&heading.textContent.trim().length<=120){
+    title=heading.textContent.trim();
+    heading.remove();
+  }
+  if(!title)title='Disruption information';
+
+  const output=document.createElement('details');output.className='notice';
+  const summary=document.createElement('summary');summary.className='notice-summary';
+  summary.textContent=title;
+  output.append(summary,body);
   return output;
 }
 function renderNationalRailNotices(){
