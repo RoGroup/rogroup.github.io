@@ -1350,6 +1350,26 @@ function mergeTodaysVstpServices(services,operations,trustMeta){
     if(row?.source!=='VSTP'||row.operatingDate!==today||!row.departure)continue;
     const bookedMs=Date.parse(row.departure);if(!Number.isFinite(bookedMs))continue;
     const headcode=String(row.headcode||'').trim().toUpperCase();
+    // Darwin and VSTP can describe the same working with different UIDs and
+    // slightly different booked times. Prefer the live Darwin record when the
+    // headcode, operating date and departure time identify the same train.
+    const matchingDarwin=services.find(service=>service.source!=='VSTP'&&
+      service.headcode===headcode&&service.serviceDate===row.operatingDate&&
+      Number.isFinite(service.bookedMs)&&Math.abs(service.bookedMs-bookedMs)<=2*60000);
+    if(matchingDarwin){
+      // Darwin may have shortened the live route to Victoria. Preserve the
+      // original VSTP destination as the intended destination in that case.
+      const vstpDestination=station(row.destination?.name,row.destination?.crs);
+      const vstpDestinationCrs=String(row.destination?.crs||'').trim().toUpperCase();
+      if(matchingDarwin.terminatesEarly&&vstpDestination&&
+         vstpDestinationCrs!=='MCV'&&vstpDestination.toUpperCase()!=='MANCHESTER VICTORIA'&&
+         !matchingDarwin.intendedDestination){
+        matchingDarwin.intendedDestination={name:vstpDestination,crs:vstpDestinationCrs};
+      }
+      // The Darwin row already carries the live destination, via and route.
+      // Do not show a second VSTP-only copy of the same train.
+      continue;
+    }
     const duplicate=services.some(service=>service.uid===row.uid&&(
       service.serviceDate===row.operatingDate||
       (!service.serviceDate&&Number.isFinite(service.bookedMs)&&Math.abs(service.bookedMs-bookedMs)<60000)));
