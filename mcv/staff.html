@@ -2506,8 +2506,8 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
  function render(data){
   const rows=(data.departures||[]).filter(d=>d.destination&&d.timetable_only!==true).sort((a,b)=>Number(a.wait_mins??999)-Number(b.wait_mins??999));
   el('tram-departures').innerHTML=rows.length?rows.slice(0,20).map(d=>{
-   const w=Number(d.wait_mins),due=Number.isFinite(w)?(w<=0?'Due':w+' min'):(d.status||'—'),delay=Number(d.delay_mins),indicator=String(d.indicator||'').trim();
-   const platform=/^from city$/i.test(indicator)?'Platform D':/^to city$/i.test(indicator)?'Platform A':/^platform\s*3$/i.test(indicator)?'Platform B':indicator;
+   const w=Number(d.wait_mins),due=Number.isFinite(w)?(w<=0?'Due':w+' min'):(d.status||'—'),delay=Number(d.delay_mins),indicator=String(d.indicator||d.platform||'').trim();
+   const platform=/\bfrom\s+city\b/i.test(indicator)?'Platform D':/\bto\s+city\b/i.test(indicator)?'Platform A':/\bplatform\s*3\b/i.test(indicator)?'Platform B':indicator;
    const meta=[platform,d.line,Number.isFinite(delay)&&Math.abs(delay)>=1?(delay>0?Math.round(delay)+' min late':Math.abs(Math.round(delay))+' min early'):''].filter(Boolean).join(' · ');
    return '<div class="tram-row"><div><div class="tram-destination">'+esc(d.destination)+'</div><div class="tram-meta">'+esc(meta)+'</div>'+callingPointsMarkup(d.destination)+'</div><div class="tram-due">'+esc(due)+'</div><div class="tram-formation">'+esc(d.carriages||'—')+'</div></div>';
   }).join(''):'<p class="placeholder">No live departures are currently being supplied.</p>';
