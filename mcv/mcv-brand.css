@@ -698,3 +698,16 @@ body{font-family:'Rail Alphabet 3',Arial,sans-serif;line-height:1.45}
     padding:0 13px!important;
   }
 }
+
+
+/* TfGM published Metrolink route calling points inside each live departure row. */
+:root[data-theme] .tram-calls{margin-top:7px;min-width:0;color:var(--muted);font-size:11px;line-height:1.45}
+:root[data-theme] .tram-calls summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;color:var(--blue);font-weight:700;list-style:none}
+:root[data-theme] .tram-calls summary::-webkit-details-marker{display:none}
+:root[data-theme] .tram-calls summary::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border:1px solid currentColor;border-radius:50%;font-size:11px;line-height:1}
+:root[data-theme] .tram-calls[open] summary::before{content:"−"}
+:root[data-theme] .tram-calls summary span{color:var(--muted);font-weight:500}
+:root[data-theme] .tram-calls-list{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin-top:6px;padding:8px 10px;border-left:2px solid var(--blue);border-radius:0 5px 5px 0;background:var(--brand-soft);color:var(--ink)}
+:root[data-theme] .tram-call-separator{color:var(--blue);font-weight:800}
+:root[data-theme] .tram-route-note{margin-top:10px}
+@media(max-width:560px){:root[data-theme] .tram-calls{font-size:10px}:root[data-theme] .tram-calls-list{padding:7px 8px;gap:3px 5px}}
