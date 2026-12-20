@@ -735,6 +735,10 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   <div class="top-right"><button type="button" id="install-app" class="button" hidden>Install app</button><button type="button" id="theme-toggle" class="button theme-toggle" aria-pressed="false" title="Switch to dark mode">Dark mode</button><div><div class="clock" id="clock">--:--:--</div><div class="date" id="date">Connecting…</div></div></div>
 </header>
 <main class="container">
+<div class="station-view-tabs" role="tablist" aria-label="Station information views" style="display:flex;gap:10px;margin:0 0 16px;flex-wrap:wrap">
+<button type="button" id="show-staff-board" class="button primary" role="tab" aria-selected="true">Staff display</button>
+<button type="button" id="show-victoria-trams" class="button" role="tab" aria-selected="false">Victoria trams</button>
+</div>
 <div id="staff-board-view">
   <section class="feedbar" aria-live="polite"><span id="feed-dot" class="dot"></span><strong id="feed-status">Connecting to departures feed…</strong><span class="note" id="feed-detail">No live data received yet</span><div class="push"><button type="button" id="refresh" class="button primary">↻ Refresh now</button></div></section>
   <section class="panel feed-diagnostics" aria-label="Recent service search">
@@ -881,6 +885,10 @@ button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,inpu
   <div id="calling-point-list" class="explore-list"></div>
 </section>
   <footer class="bottom">Manchester Victoria · Staff Display <span aria-hidden="true">·</span> <a href="directory.html">Display directory</a> <span aria-hidden="true">·</span> All times Europe/London</footer>
+<section id="victoria-trams-view" hidden aria-label="Manchester Victoria Metrolink departures" style="margin-top:4px">
+<div style="display:flex;justify-content:flex-end;margin:0 0 10px"><a class="button" href="victoria-trams.html" target="_blank" rel="noopener">Open tram display separately ↗</a></div>
+<iframe title="Manchester Victoria Metrolink departures" src="victoria-trams.html" loading="lazy" style="display:block;width:100%;height:calc(100vh - 230px);min-height:620px;border:1px solid var(--line);border-radius:10px;background:#101820"></iframe>
+</section>
 </main>
 
 <script src="mcv-data.js?v=20261208-newton-heath"></script>
@@ -2301,6 +2309,24 @@ updateClock();renderEvents();fetchDepartures();centreSignalMap();
 window.addEventListener('resize',centreSignalMap);
 setInterval(updateClock,1000);setInterval(fetchDepartures,REFRESH_MS);
 setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();renderStats();renderOperationalAlerts();renderPlatforms();renderPlatformTimeline();renderTable();renderDetails();window.dispatchEvent(new Event("mcv-board-render"))}},15000);
+</script>
+<script>
+(()=> {
+ const board=document.getElementById('staff-board-view');
+ const trams=document.getElementById('victoria-trams-view');
+ const staffBtn=document.getElementById('show-staff-board');
+ const tramBtn=document.getElementById('show-victoria-trams');
+ if(!board||!trams||!staffBtn||!tramBtn)return;
+ function show(which){
+  const isTram=which==='trams';
+  board.hidden=isTram;trams.hidden=!isTram;
+  staffBtn.classList.toggle('primary',!isTram);tramBtn.classList.toggle('primary',isTram);
+  staffBtn.setAttribute('aria-selected',String(!isTram));tramBtn.setAttribute('aria-selected',String(isTram));
+  if(isTram){const frame=trams.querySelector('iframe');if(frame.dataset.loaded!=='1'){frame.src='victoria-trams.html';frame.dataset.loaded='1';}}
+ }
+ staffBtn.addEventListener('click',()=>show('staff'));
+ tramBtn.addEventListener('click',()=>show('trams'));
+})();
 </script>
 </body>
 </html>
