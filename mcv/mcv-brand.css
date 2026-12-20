@@ -670,31 +670,31 @@ body{font-family:'Rail Alphabet 3',Arial,sans-serif;line-height:1.45}
 }
 
 
-/* Set a single, shared button height across every staff-board navbar item. */
+/* Keep every navbar item slim and exactly the same height. */
 :root[data-theme] .mcv-site-nav{
   align-items:center;
 }
-:root[data-theme] .mcv-site-nav :is(a,button){
+:root[data-theme] .mcv-site-nav > :is(a,button){
   display:inline-flex;
   align-items:center;
   justify-content:center;
   box-sizing:border-box;
-  height:52px;
-  min-height:52px;
-  padding:0 18px;
-  line-height:1;
+  height:40px!important;
+  min-height:40px!important;
+  padding:0 16px!important;
+  line-height:1!important;
 }
 :root[data-theme] .mcv-site-nav .mcv-metrolink-link{
-  gap:9px;
+  gap:8px;
 }
 :root[data-theme] .mcv-site-nav .mcv-metrolink-mark{
-  width:21px;
-  height:21px;
+  width:19px;
+  height:19px;
 }
 @media(max-width:760px){
-  :root[data-theme] .mcv-site-nav :is(a,button){
-    height:48px;
-    min-height:48px;
-    padding:0 14px;
+  :root[data-theme] .mcv-site-nav > :is(a,button){
+    height:40px!important;
+    min-height:40px!important;
+    padding:0 13px!important;
   }
 }
