@@ -2521,7 +2521,7 @@ setInterval(()=>{if(state.lastGood){MCVStaffTools.refresh();renderOperations();r
   // The city-centre route is mutually exclusive: do not show stops on the
   // alternative crossing in the same calling-point sequence.
   const excluded=cityRoute==='exchange'
-   ?new Set(['shudehill','market street'])
+   ?new Set(['shudehill','market street','piccadilly gardens'])
    :cityRoute==='market'?new Set(['exchange square'])
    :new Set();
   const calls=route.calls.filter(stop=>!excluded.has(normaliseStopName(stop)));
