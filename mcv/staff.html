@@ -2084,10 +2084,12 @@ function nationalRailApiMessages(payload){
     if(Array.isArray(affected)&&affected.length&&!affected.some(place=>String(place?.crsCode||'').toUpperCase()==='MCV'))return false;
     return true;
   });
-  const detailedOperators=new Set(records.filter(item=>{
+  const detailedRecords=records.filter(item=>{
     const description=String(item.description||'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();
     return description.length>180;
-  }).flatMap(item=>(item.affectedOperators||[]).map(operator=>String(operator?.tocCode||operator?.tocName||'').trim().toUpperCase()).filter(Boolean)));
+  });
+  const detailedOperators=new Set(detailedRecords.flatMap(item=>(item.affectedOperators||[]).map(operator=>String(operator?.tocCode||operator?.tocName||'').trim().toUpperCase()).filter(Boolean)));
+  const detailedText=detailedRecords.map(item=>String(item.summary||'')+' '+String(item.description||'').replace(/<[^>]*>/g,' ')).join(' ').toLowerCase();
   const messages=[];
   const stationAlert=String(stationData.stationAlerts||'').trim();
   if(stationAlert){
@@ -2102,7 +2104,9 @@ function nationalRailApiMessages(payload){
     const operators=(item.affectedOperators||[]).map(operator=>String(operator?.tocCode||operator?.tocName||'').trim().toUpperCase()).filter(Boolean);
     // Short Darwin-style P1/P2 bulletins often repeat a full incident already
     // supplied in the same response. Keep the detailed incident instead.
-    if(/^P\d+\s*#/i.test(description)&&operators.some(code=>detailedOperators.has(code)))continue;
+    const bulletinTag=(description.match(/^P\d+\s*#\s*([A-Z0-9_-]+)/i)||[])[1]||'';
+    const repeatsDetailedTpeStrike=/tpe.?strike/i.test(bulletinTag)&&/industrial action/.test(detailedText)&&/transpennine express/.test(detailedText);
+    if(bulletinTag&&(operators.some(code=>detailedOperators.has(code))||repeatsDetailedTpeStrike))continue;
     const key=summary.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().toLowerCase();
     if(key&&seen.has(key))continue;
     if(key)seen.add(key);
